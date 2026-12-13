@@ -18,4 +18,5 @@ enum AppPage {
   experiences,
   maps,
   routes,
+  favorites,
 }

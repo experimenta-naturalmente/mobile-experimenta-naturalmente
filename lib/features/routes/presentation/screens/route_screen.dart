@@ -6,7 +6,6 @@ import 'package:turismo_rural_frontend/features/routes/bloc/route_bloc.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_event.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_state.dart';
 import 'package:turismo_rural_frontend/features/routes/presentation/screens/route_details_screen.dart';
-import 'package:turismo_rural_frontend/features/routes/presentation/screens/route_list_screen.dart';
 
 class RouteScreen extends StatelessWidget {
   const RouteScreen({super.key});
@@ -19,16 +18,8 @@ class RouteScreen extends StatelessWidget {
           return ErrorHandler(
             error: state.error,
             onRetry: () => context.read<RouteBloc>().add(
-                  LoadRouteList(),
+                  LoadRoute(state.routeId),
                 ),
-          );
-        }
-        if (state is RouteListState) {
-          return Stack(
-            children: [
-              DoubleCircle(),
-              const RouteListScreen(),
-            ],
           );
         }
         if (state is RouteDetailsState) {

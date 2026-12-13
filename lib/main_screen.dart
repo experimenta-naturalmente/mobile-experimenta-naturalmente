@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:fluttericon/font_awesome5_icons.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
@@ -13,7 +12,9 @@ import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_event.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_state.dart';
 import 'package:turismo_rural_frontend/features/experiences/presentation/screens/experience_screen.dart';
+import 'package:turismo_rural_frontend/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:turismo_rural_frontend/features/home/presentation/screens/home.dart';
+import 'package:turismo_rural_frontend/features/maps/presentation/screens/map_screen.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_bloc.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_event.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_state.dart';
@@ -29,16 +30,45 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  static const List<AppPage> tabs = [
-    AppPage.home,
-    AppPage.experiences,
-    AppPage.routes,
-    AppPage.login,
-  ];
+  List<AppPage> _tabs(bool isLoggedIn) {
+    return [
+      AppPage.home,
+      AppPage.experiences,
+      AppPage.maps,
+      if (isLoggedIn) AppPage.favorites,
+      AppPage.login,
+    ];
+  }
 
-  @override
-  void initState() {
-    super.initState();
+  List<NavigationDestination> _destinations(bool isLoggedIn) {
+    return [
+      const NavigationDestination(
+        selectedIcon: Icon(Icons.home),
+        icon: Icon(Icons.home_outlined),
+        label: 'Home',
+      ),
+      const NavigationDestination(
+        selectedIcon: Icon(Icons.hotel_class),
+        icon: Icon(Icons.hotel_class_outlined),
+        label: 'Experiências',
+      ),
+      const NavigationDestination(
+        selectedIcon: Icon(Icons.map),
+        icon: Icon(Icons.map_outlined),
+        label: 'Mapa',
+      ),
+      if (isLoggedIn)
+        const NavigationDestination(
+          selectedIcon: Icon(Icons.favorite),
+          icon: Icon(Icons.favorite_border),
+          label: 'Favoritos',
+        ),
+      const NavigationDestination(
+        selectedIcon: Icon(Icons.person),
+        icon: Icon(Icons.person_outline),
+        label: 'Perfil',
+      ),
+    ];
   }
 
   @override
@@ -50,53 +80,48 @@ class _MainScreenState extends State<MainScreen> {
           await navigatorReturn(context);
         }
       },
-      child: BlocBuilder<NavigationCubit, NavigationState>(
-        builder: (context, state) {
-          return Scaffold(
-            appBar: _getAppBar(context, state.currentPage),
-            resizeToAvoidBottomInset: true,
-            bottomNavigationBar: NavigationBar(
-              onDestinationSelected: (int index) {
-                context
-                    .read<NavigationCubit>()
-                    .navigateTo(appPage: tabs[index]);
-              },
-              selectedIndex: getTabIndex(state.currentPage),
-              destinations: const <Widget>[
-                NavigationDestination(
-                  selectedIcon: Icon(Icons.home),
-                  icon: Icon(Icons.home_outlined),
-                  label: 'Home',
-                ),
-                NavigationDestination(
-                  selectedIcon: Icon(Icons.hotel_class),
-                  icon: Icon(Icons.hotel_class_outlined),
-                  label: 'Experiências',
-                ),
-                NavigationDestination(
-                  selectedIcon: Icon(FontAwesome5.map_marked),
-                  icon: Icon(FontAwesome5.map_marked_alt),
-                  label: 'Rotas',
-                ),
-                NavigationDestination(
-                  selectedIcon: Icon(Icons.person),
-                  icon: Icon(Icons.person_outline),
-                  label: 'Perfil',
-                ),
-              ],
-            ),
-            body: _getPage(state.currentPage, context),
-          );
+      child: BlocListener<LoginBloc, LoginState>(
+        listener: (context, loginState) {
+          if (loginState is! ProfileState &&
+              context.read<NavigationCubit>().state.currentPage ==
+                  AppPage.favorites) {
+            context.read<NavigationCubit>().navigateTo(appPage: AppPage.home);
+          }
         },
+        child: BlocBuilder<NavigationCubit, NavigationState>(
+          builder: (context, state) {
+            return BlocBuilder<LoginBloc, LoginState>(
+              builder: (context, loginState) {
+                final isLoggedIn = loginState is ProfileState;
+                final tabs = _tabs(isLoggedIn);
+                return Scaffold(
+                  appBar: _getAppBar(context, state.currentPage),
+                  resizeToAvoidBottomInset: true,
+                  bottomNavigationBar: NavigationBar(
+                    onDestinationSelected: (int index) {
+                      context
+                          .read<NavigationCubit>()
+                          .navigateTo(appPage: tabs[index]);
+                    },
+                    selectedIndex: getTabIndex(state.currentPage, tabs),
+                    destinations: _destinations(isLoggedIn),
+                  ),
+                  body: _getPage(state.currentPage, context),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }
 
-  int getTabIndex(AppPage page) {
+  int getTabIndex(AppPage page, List<AppPage> tabs) {
     if (page == AppPage.register) {
       return tabs.indexOf(AppPage.login);
     }
-    return tabs.indexOf(page);
+    final index = tabs.indexOf(page);
+    return index >= 0 ? index : 0;
   }
 
   Widget _getPage(AppPage currentPage, BuildContext context) {
@@ -121,12 +146,15 @@ class _MainScreenState extends State<MainScreen> {
         return const SignUpHandler();
       case AppPage.routes:
         final item = context.read<NavigationCubit>().state.selectedItem;
-        if (item != null && item is TouristicRoute) {
+        if (item is TouristicRoute) {
           context.read<RouteBloc>().add(RouteSelected(item));
-        } else {
-          context.read<RouteBloc>().add(LoadRouteList());
+          return const RouteScreen();
         }
-        return const RouteScreen();
+        return const HomeScreen();
+      case AppPage.maps:
+        return const MapScreen();
+      case AppPage.favorites:
+        return const FavoritesScreen();
       default:
         return Container();
     }
@@ -192,6 +220,9 @@ class _MainScreenState extends State<MainScreen> {
         return null;
       }
     }
+    if (currPage == AppPage.maps || currPage == AppPage.favorites) {
+      return null;
+    }
     return AppBar(
       centerTitle: true,
       title: GradientText(
@@ -220,6 +251,8 @@ class _MainScreenState extends State<MainScreen> {
         return 'Cadastro';
       case AppPage.routes:
         return 'Rotas';
+      case AppPage.favorites:
+        return 'Favoritos';
       default:
         return '';
     }
