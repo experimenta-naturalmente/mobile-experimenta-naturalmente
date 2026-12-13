@@ -23,7 +23,7 @@ class FavoritesScreen extends StatelessWidget {
             ),
           ),
           Expanded(
-            child: Center(child: EmptyList()),
+            child: Center(child: EmptyList(message: 'Nenhum favorito')),
           ),
         ],
       ),
