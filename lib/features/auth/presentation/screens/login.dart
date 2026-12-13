@@ -8,6 +8,7 @@ import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dar
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_event.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_state.dart';
+import 'package:turismo_rural_frontend/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:turismo_rural_frontend/features/auth/presentation/screens/signup_screen.dart';
 import 'package:turismo_rural_frontend/features/auth/presentation/screens/user_profile_screen.dart';
 
@@ -352,7 +353,14 @@ class LoginScreen extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: TextButton(
-        onPressed: () {},
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const ForgotPasswordScreen(),
+            ),
+          );
+        },
         style: TextButton.styleFrom(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
           minimumSize: Size.zero,

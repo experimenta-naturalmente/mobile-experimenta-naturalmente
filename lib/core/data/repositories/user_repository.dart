@@ -53,6 +53,54 @@ class UserRepository implements IUserRepository {
       );
     }
   }
+
+  @override
+  Future<void> requestPasswordReset(String email) async {
+    final response = await http.post(
+      apiUri.replace(path: 'auth/forgot-password'),
+      headers: const {'Content-Type': 'application/json; charset=UTF-8'},
+      body: jsonEncode({'email': email.trim()}),
+    );
+    _ensureOk(response, 'Falha ao solicitar redefinição de senha');
+  }
+
+  @override
+  Future<void> verifyPasswordResetCode(String email, String code) async {
+    final response = await http.post(
+      apiUri.replace(path: 'auth/verify-reset-code'),
+      headers: const {'Content-Type': 'application/json; charset=UTF-8'},
+      body: jsonEncode({
+        'email': email.trim(),
+        'code': code.trim(),
+      }),
+    );
+    _ensureOk(response, 'Falha ao validar o código');
+  }
+
+  @override
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    final response = await http.post(
+      apiUri.replace(path: 'auth/reset-password'),
+      headers: const {'Content-Type': 'application/json; charset=UTF-8'},
+      body: jsonEncode({
+        'email': email.trim(),
+        'code': code.trim(),
+        'newPassword': newPassword,
+      }),
+    );
+    _ensureOk(response, 'Falha ao redefinir a senha');
+  }
+
+  void _ensureOk(http.Response response, String action) {
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return;
+    }
+    throw Exception(readApiError(response.body) ?? httpErrorMessage(response, action));
+  }
 }
 
 String _loginErrorMessage(String code) {
