@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_bloc.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_event.dart';
@@ -35,8 +34,8 @@ class HomeScreen extends StatelessWidget {
         }
         return Stack(
           children: [
-            DoubleCircle(),
             const _TopCircle(),
+            const _BottomRightCircle(),
             RefreshIndicator(
               onRefresh: () async {
                 final bloc = context.read<HomeBloc>()..add(HomeLoadData());
@@ -78,6 +77,27 @@ class _TopCircle extends StatelessWidget {
         decoration: BoxDecoration(
           shape: BoxShape.circle,
           color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.6),
+        ),
+      ),
+    );
+  }
+}
+
+class _BottomRightCircle extends StatelessWidget {
+  const _BottomRightCircle();
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size.width * 1.15;
+    return Positioned(
+      bottom: -size * 0.52,
+      right: -size * 0.28,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.5),
         ),
       ),
     );
