@@ -84,7 +84,7 @@ class LoginScreen extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(
-          'Erro',
+          'Não foi possível entrar',
           style: Theme.of(context).textTheme.titleLarge,
         ),
         content: Text(

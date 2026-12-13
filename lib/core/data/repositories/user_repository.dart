@@ -45,8 +45,32 @@ class UserRepository implements IUserRepository {
         cpf: '',
         phone: '',
       );
-    } catch (e) {
-      throw Exception('Failed to login: $e');
+    } on firebase_auth.FirebaseAuthException catch (e) {
+      throw Exception(_loginErrorMessage(e.code));
+    } catch (_) {
+      throw Exception(
+        'Não foi possível entrar. Verifique os dados e tente novamente.',
+      );
     }
+  }
+}
+
+String _loginErrorMessage(String code) {
+  switch (code) {
+    case 'invalid-credential':
+    case 'wrong-password':
+    case 'user-not-found':
+    case 'invalid-login-credentials':
+      return 'E-mail ou senha incorretos. Verifique os dados e tente novamente.';
+    case 'invalid-email':
+      return 'Informe um e-mail válido.';
+    case 'user-disabled':
+      return 'Esta conta foi desativada. Entre em contato com o suporte.';
+    case 'too-many-requests':
+      return 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+    case 'network-request-failed':
+      return 'Sem conexão. Verifique a internet e tente novamente.';
+    default:
+      return 'Não foi possível entrar. Tente novamente.';
   }
 }

@@ -14,6 +14,10 @@ String describeError(String? error) {
   }
 
   final lower = text.toLowerCase();
+  final authMessage = _authErrorMessage(lower);
+  if (authMessage != null) {
+    return authMessage;
+  }
   if (_isApiAccessError(lower) && !lower.startsWith('sem acesso')) {
     return 'Sem acesso à API.\n$text';
   }
@@ -21,6 +25,32 @@ String describeError(String? error) {
     return 'Erro de banco de dados.\n$text';
   }
   return text;
+}
+
+String? _authErrorMessage(String lower) {
+  if (lower.contains('invalid-credential') ||
+      lower.contains('wrong-password') ||
+      lower.contains('user-not-found') ||
+      lower.contains('invalid-login-credentials') ||
+      lower.contains('supplied auth credential')) {
+    return 'E-mail ou senha incorretos. Verifique os dados e tente novamente.';
+  }
+  if (lower.contains('invalid-email')) {
+    return 'Informe um e-mail válido.';
+  }
+  if (lower.contains('user-disabled')) {
+    return 'Esta conta foi desativada. Entre em contato com o suporte.';
+  }
+  if (lower.contains('too-many-requests')) {
+    return 'Muitas tentativas. Aguarde um pouco e tente novamente.';
+  }
+  if (lower.contains('network-request-failed')) {
+    return 'Sem conexão. Verifique a internet e tente novamente.';
+  }
+  if (lower.contains('failed to login') || lower.contains('firebase_auth/')) {
+    return 'Não foi possível entrar. Verifique os dados e tente novamente.';
+  }
+  return null;
 }
 
 bool _isApiAccessError(String lower) {
