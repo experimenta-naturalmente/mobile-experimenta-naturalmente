@@ -56,21 +56,23 @@ void main() {
     expect(find.byType(LoadingIndicator), findsOneWidget);
   });
 
-  // Teste para verificar se o `ErrorHandler` é exibido quando o estado é `LoginError`
-  testWidgets('should display ErrorHandler when LoginError state is present',
+  // Teste para verificar se o diálogo de erro é exibido quando o login falha
+  testWidgets('should display error dialog when LoginSubmitError is emitted',
       (WidgetTester tester) async {
-    // Configura o `mockLoginBloc` com um estado de erro
+    // Configura o `mockLoginBloc` para emitir um erro após o estado inicial
     whenListen(
       mockLoginBloc,
       Stream.fromIterable([const LoginSubmitError('Test error')]),
-      initialState: const LoginSubmitError('Test error'),
+      initialState: const LoginInitial(true),
     );
 
-    // Renderiza a tela de login
+    // Renderiza a tela de login e processa o estado emitido
     await tester.pumpWidget(createTestableWidget(const LoginScreen()));
+    await tester.pumpAndSettle();
 
-    // Verifica se o `ErrorHandler` está presente
-    expect(find.byType(ErrorHandler), findsOneWidget);
+    // Verifica se o diálogo com a mensagem de erro está presente
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(find.text(describeError('Test error')), findsOneWidget);
   });
 
   // Teste para verificar o estado inicial e os campos do formulário na tela de login
