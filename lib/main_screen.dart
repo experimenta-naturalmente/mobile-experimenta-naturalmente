@@ -220,10 +220,7 @@ class _MainScreenState extends State<MainScreen> {
       return null;
     }
     if (currPage == AppPage.login) {
-      final isLoggedIn = context.watch<LoginBloc>().state is ProfileState;
-      if (!isLoggedIn) {
-        return null;
-      }
+      return null;
     }
     if (currPage == AppPage.experiences) {
       if (context.watch<ExperienceBloc>().state is! ExperienceDetailsState) {

@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:turismo_rural_frontend/core/data/models/user.dart';
-import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
+import 'package:turismo_rural_frontend/core/widgets/backgrounds/top_bottom_circle.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
@@ -74,10 +74,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return BlocBuilder<LoginBloc, LoginState>(
       builder: (context, state) {
         if (state is ProfileLoading) {
-          return Stack(
+          return const Stack(
             children: [
-              DoubleCircle(),
-              const LoadingIndicator(),
+              TopBottomCircle(),
+              LoadingIndicator(),
             ],
           );
         }
@@ -94,8 +94,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         if (state is ProfileSuccess) {
           final spotsBusiness = state.spotsBusiness;
           return Stack(
+            clipBehavior: Clip.hardEdge,
             children: [
-              OverflowBox(child: DoubleCircle()),
+              const TopBottomCircle(),
               Column(
                 children: [
                   const SizedBox(height: 8),
