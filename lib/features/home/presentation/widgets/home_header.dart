@@ -7,34 +7,46 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.surfaceContainerHigh,
-            width: 2.0,
-          ),
-        ),
-      ),
-      child: ListTile(
-        contentPadding: const EdgeInsets.only(
-          bottom: 2.0,
-          top: 16.0,
-          right: 8.0,
-          left: 8.0,
-        ),
-        tileColor: Theme.of(context).colorScheme.surfaceContainerLow,
-        leading: CircleAvatar(
-          radius: 30.0,
-          child: Image.asset('assets/logo/logo.png'),
-        ),
-        title: Text(
-          'Turismo Rural',
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        subtitle: Text(
-          'São Francisco de Paula',
-          style: Theme.of(context).textTheme.bodyLarge,
+    final colorScheme = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(color: colorScheme.primary, width: 2),
+              ),
+              child: CircleAvatar(
+                radius: 30.0,
+                backgroundColor: colorScheme.surface,
+                child: Image.asset('assets/logo/logo.png'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Turismo Rural',
+                    style: textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w600),
+                  ),
+                  Text(
+                    'São Francisco de Paula',
+                    style: textTheme.bodyLarge
+                        ?.copyWith(color: colorScheme.primary),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );

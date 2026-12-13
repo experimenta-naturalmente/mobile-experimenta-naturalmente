@@ -1,330 +1,97 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
-import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
 import 'package:turismo_rural_frontend/core/data/models/spot.dart';
 import 'package:turismo_rural_frontend/core/utils/common.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
-import 'package:turismo_rural_frontend/core/widgets/shared/faded_divider.dart';
+import 'package:turismo_rural_frontend/core/widgets/shared/network_thumbnail.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_bloc.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_state.dart';
+import 'package:turismo_rural_frontend/features/home/presentation/widgets/home_section_title.dart';
 
-class SpotsList extends StatefulWidget {
+class SpotsList extends StatelessWidget {
   const SpotsList({super.key});
 
-  @override
-  State<SpotsList> createState() => _SpotsListState();
-}
-
-class _SpotsListState extends State<SpotsList> {
-  final Map<int, ScrollController> _scrollControllers = {};
-
-  ScrollController _controllerFor(int categoryId) {
-    return _scrollControllers.putIfAbsent(categoryId, () => ScrollController());
-  }
-
-  @override
-  void dispose() {
-    for (final controller in _scrollControllers.values) {
-      controller.dispose();
-    }
-    super.dispose();
-  }
+  static const double _cardHeight = 60;
 
   @override
   Widget build(BuildContext context) {
-    if (context.watch<HomeBloc>().state is! HomeLoaded) {
+    final state = context.watch<HomeBloc>().state;
+    if (state is! HomeLoaded || state.featuredSpots.isEmpty) {
       return const SizedBox();
     }
-    final state = context.watch<HomeBloc>().state as HomeLoaded;
-    final categories = state.spotCategories;
-    if (categories.isEmpty) {
-      return const SizedBox();
-    }
-    final spots = state.featuredSpots;
-    final orientation = MediaQuery.of(context).orientation;
+    final categories = state.spotCategories.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        for (int i = 0; i < categories.length; i++) ...[
-          if (orientation == Orientation.portrait)
-            _buildPortraitSpotsGroup(context, categories.elementAt(i), spots)
-          else
-            _buildLandscapeSpotsGroup(context, categories.elementAt(i), spots),
-          Visibility(
-            visible: i < categories.length - 1,
-            replacement: const SizedBox(height: 16),
-            child: Padding(
-              padding: const EdgeInsets.only(top: 16),
-              child:
-                  FadedDivider(width: MediaQuery.of(context).size.width * 0.9),
-            ),
+        const HomeSectionTitle('Experiências'),
+        for (final category in categories)
+          _buildCategoryGroup(
+            pluralCategoryName(category),
+            state.featuredSpots
+                .where((spot) => spot.category.categoryId == category.categoryId)
+                .toList(),
           ),
-        ],
       ],
     );
   }
 
-  Widget _buildPortraitSpotsGroup(
-    BuildContext context,
-    ExperienceCategory category,
-    Set<Spot> spots,
-  ) {
-    final categorySpots = spots
-        .where((spot) => spot.category.categoryId == category.categoryId)
-        .toList();
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    final cardHeight = screenHeight * 0.15;
-    final cardWidth = screenWidth * 0.7;
-    const maxCardWidth = 300.0;
-    final adjustedCardWidth =
-        cardWidth < maxCardWidth ? cardWidth : maxCardWidth;
-
-    final spotsRows = categorySpots.length > 1 && screenHeight > 500 ? 2 : 1;
-    final textTheme = screenWidth > 600
-        ? Theme.of(context).textTheme.headlineMedium
-        : Theme.of(context).textTheme.headlineSmall;
-
-    final scrolls = categorySpots.length > 2;
-    final fadeStops = scrolls ? [0.0, 0.9, 1.0] : [0.0, 1.0, 1.0];
-
-    final scrollController = _controllerFor(category.categoryId);
-
+  Widget _buildCategoryGroup(String title, List<Spot> spots) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.05, top: 18),
-          child: RichText(
-            text: TextSpan(
-              style: textTheme,
-              children: [
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2, right: 12),
-                    child: iconFromCategory(
-                      experienceCategory: category,
-                      color: textTheme!.color,
-                      size: screenWidth > 600 ? 28 : 24,
-                    ),
-                  ),
-                ),
-                TextSpan(
-                  text: category.name,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        ShaderMask(
-          shaderCallback: (Rect bounds) {
-            return LinearGradient(
-              colors: [
-                Theme.of(context).scaffoldBackgroundColor,
-                Theme.of(context).scaffoldBackgroundColor,
-                Colors.transparent,
-              ],
-              stops: fadeStops,
-            ).createShader(bounds);
-          },
-          blendMode: BlendMode.dstIn,
-          child: SizedBox(
-            height: cardHeight * spotsRows + 8,
-            child: Scrollbar(
-              controller: scrollController,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  scrollDirection: Axis.horizontal,
-                  child: Wrap(
-                    direction: Axis.vertical,
-                    children: categorySpots.map((spot) {
-                      return _buildSpotCard(
-                        context,
-                        spot,
-                        cardHeight,
-                        adjustedCardWidth,
-                        4.0,
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-            ),
+        HomeSectionTitle(title, subtitle: true),
+        SizedBox(
+          height: _cardHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            itemCount: spots.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (context, index) => _SpotCard(spot: spots[index]),
           ),
         ),
       ],
     );
   }
+}
 
-  Widget _buildLandscapeSpotsGroup(
-    BuildContext context,
-    ExperienceCategory category,
-    Set<Spot> spots,
-  ) {
-    final categorySpots = spots
-        .where((spot) => spot.category.categoryId == category.categoryId)
-        .toList();
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
+class _SpotCard extends StatelessWidget {
+  final Spot spot;
 
-    final cardHeight = screenHeight * 0.12;
-    const minHeight = 100.0;
-    final adjustedCardHeight = cardHeight > minHeight ? cardHeight : minHeight;
-    final cardWidth = screenWidth * 0.5;
-    const maxCardWidth = 300.0;
-    final adjustedCardWidth =
-        cardWidth < maxCardWidth ? cardWidth : maxCardWidth;
+  const _SpotCard({required this.spot});
 
-    final spotsRows = categorySpots.length > 1 && screenHeight > 500 ? 2 : 1;
-    final textTheme = screenWidth > 600
-        ? Theme.of(context).textTheme.headlineMedium
-        : Theme.of(context).textTheme.headlineSmall;
-
-    final scrolls = screenWidth / adjustedCardWidth < categorySpots.length / 2;
-    final fadeStops = scrolls ? [0.0, 0.9, 1.0] : [0.0, 1.0, 1.0];
-
-    final scrollController = _controllerFor(category.categoryId);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(left: screenWidth * 0.05, top: 18),
-          child: RichText(
-            text: TextSpan(
-              style: textTheme,
-              children: [
-                WidgetSpan(
-                  alignment: PlaceholderAlignment.middle,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 2, right: 12),
-                    child: iconFromCategory(
-                      experienceCategory: category,
-                      color: textTheme!.color,
-                      size: screenWidth > 600 ? 28 : 24,
-                    ),
-                  ),
-                ),
-                TextSpan(
-                  text: category.name,
-                ),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 10),
-        ShaderMask(
-          shaderCallback: (Rect bounds) {
-            return LinearGradient(
-              colors: [
-                Theme.of(context).scaffoldBackgroundColor,
-                Theme.of(context).scaffoldBackgroundColor,
-                Colors.transparent,
-              ],
-              stops: fadeStops,
-            ).createShader(bounds);
-          },
-          blendMode: BlendMode.dstIn,
-          child: SizedBox(
-            height: adjustedCardHeight * spotsRows + 8,
-            child: Scrollbar(
-              controller: scrollController,
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: SingleChildScrollView(
-                  controller: scrollController,
-                  scrollDirection: Axis.horizontal,
-                  child: Wrap(
-                    direction: Axis.vertical,
-                    children: categorySpots.map((spot) {
-                      return _buildSpotCard(
-                        context,
-                        spot,
-                        adjustedCardHeight,
-                        adjustedCardWidth,
-                        8.0,
-                      );
-                    }).toList(),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSpotCard(
-    BuildContext context,
-    Spot spot,
-    double cardHeight,
-    double cardWidth,
-    double margin,
-  ) {
+  @override
+  Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        context
-            .read<NavigationCubit>()
-            .navigateTo(appPage: AppPage.experiences, item: spot);
-      },
-      child: SizedBox(
-        width: cardWidth,
-        height: cardHeight,
-        child: Card.outlined(
-          margin: EdgeInsets.all(margin),
-          child: Padding(
-            padding: const EdgeInsets.all(6.0),
-            child: Row(
-              children: [
-                Padding(
-                  padding: EdgeInsets.only(
-                    top: cardHeight * 0.05,
-                    bottom: cardHeight * 0.05,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Container(
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.primary,
-                            width: 2.0,
-                          ),
-                        ),
-                        child: CircleAvatar(
-                          radius: cardHeight * 0.35,
-                          backgroundImage: Image.network(
-                            spot.attachments.firstOrNull?.url ??
-                                'https://picsum.photos/200/300?random=${spot.hashCode}?blur',
-                          ).image,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(width: cardWidth * 0.05),
-                Flexible(
-                  flex: 2,
-                  child: Text(
-                    spot.name,
-                    style: Theme.of(context).textTheme.titleMedium,
-                    textAlign: TextAlign.left,
-                    overflow: TextOverflow.fade,
-                  ),
-                ),
-              ],
+      onTap: () => context
+          .read<NavigationCubit>()
+          .navigateTo(appPage: AppPage.experiences, item: spot),
+      child: Container(
+        decoration: homeCardDecoration(context),
+        padding: const EdgeInsets.fromLTRB(6, 6, 16, 6),
+        constraints: const BoxConstraints(maxWidth: 240),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            NetworkThumbnail(
+              url: spot.attachments.firstOrNull?.url,
+              width: 46,
+              height: 46,
+              borderRadius: BorderRadius.circular(23),
             ),
-          ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
+                spot.name,
+                style: Theme.of(context).textTheme.titleSmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+          ],
         ),
       ),
     );

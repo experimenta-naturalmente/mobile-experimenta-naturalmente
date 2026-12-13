@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/submit_button.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
@@ -87,7 +88,7 @@ class LoginScreen extends StatelessWidget {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         content: Text(
-          'Falha na autenticação!',
+          describeError(error),
           style: Theme.of(context).textTheme.bodyLarge,
         ),
         actions: [

@@ -5,6 +5,7 @@ import 'package:dio/dio.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:turismo_rural_frontend/core/data/interfaces/i_experience_repository.dart';
+import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/core/data/models/event.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
@@ -28,8 +29,10 @@ class ExperienceRepository implements IExperienceRepository {
       final response = await http.get(apiUri.replace(path: 'spot'));
       if (response.statusCode != 200) {
         throw Exception(
-          'Falha ao carregar experiências de ${category.name} '
-          '(HTTP ${response.statusCode})',
+          httpErrorMessage(
+            response,
+            'Falha ao carregar experiências de ${category.name}',
+          ),
         );
       }
 
@@ -45,8 +48,8 @@ class ExperienceRepository implements IExperienceRepository {
             (element) => element.category.categoryId == category.categoryId,
           )
           .toSet();
-    } on SocketException {
-      throw Exception('Sem conexão com a internet ao carregar experiências.');
+    } on SocketException catch (e) {
+      throw Exception('Sem acesso à API ao carregar experiências. $e');
     }
   }
 
@@ -56,7 +59,7 @@ class ExperienceRepository implements IExperienceRepository {
       final response = await http.get(apiUri.replace(path: 'category'));
       if (response.statusCode != 200) {
         throw Exception(
-          'Falha ao carregar categorias (HTTP ${response.statusCode})',
+          httpErrorMessage(response, 'Falha ao carregar categorias'),
         );
       }
 
@@ -67,8 +70,8 @@ class ExperienceRepository implements IExperienceRepository {
             (json) => ExperienceCategory.fromJson(json as Map<String, dynamic>),
           )
           .toSet();
-    } on SocketException {
-      throw Exception('Sem conexão com a internet ao carregar categorias.');
+    } on SocketException catch (e) {
+      throw Exception('Sem acesso à API ao carregar categorias. $e');
     }
   }
 
@@ -110,7 +113,7 @@ class ExperienceRepository implements IExperienceRepository {
 
       final response = await http.get(apiUri.replace(path: 'spot'));
       if (response.statusCode != 200) {
-        throw Exception('Falha ao carregar spots (HTTP ${response.statusCode})');
+        throw Exception(httpErrorMessage(response, 'Falha ao carregar spots'));
       }
 
       final List<dynamic> spotsJson =
@@ -121,8 +124,8 @@ class ExperienceRepository implements IExperienceRepository {
                 Spot.fromJson(json as Map<String, dynamic>, categoriesSet),
           )
           .toSet();
-    } on SocketException {
-      throw Exception('Sem conexão com a internet ao carregar experiências.');
+    } on SocketException catch (e) {
+      throw Exception('Sem acesso à API ao carregar experiências. $e');
     }
   }
 
@@ -144,7 +147,7 @@ class ExperienceRepository implements IExperienceRepository {
     } else if (response.statusCode == 404) {
       return {};
     } else {
-      throw Exception('Failed to load spots');
+      throw Exception(httpErrorMessage(response, 'Falha ao carregar spots'));
     }
   }
 
@@ -155,9 +158,7 @@ class ExperienceRepository implements IExperienceRepository {
 
       final response = await http.get(apiUri.replace(path: 'event'));
       if (response.statusCode != 200) {
-        throw Exception(
-          'Falha ao carregar eventos (HTTP ${response.statusCode})',
-        );
+        throw Exception(httpErrorMessage(response, 'Falha ao carregar eventos'));
       }
 
       final List<dynamic> eventsJson =
@@ -168,8 +169,8 @@ class ExperienceRepository implements IExperienceRepository {
                 Event.fromJson(json as Map<String, dynamic>, categoriesSet),
           )
           .toSet();
-    } on SocketException {
-      throw Exception('Sem conexão com a internet ao carregar eventos.');
+    } on SocketException catch (e) {
+      throw Exception('Sem acesso à API ao carregar eventos. $e');
     }
   }
 
@@ -193,7 +194,9 @@ class ExperienceRepository implements IExperienceRepository {
     if (response.statusCode == 201) {
       return true;
     } else {
-      throw Exception('Failed to register experience');
+      throw Exception(
+        httpErrorMessage(response, 'Falha ao cadastrar experiência'),
+      );
     }
   }
 

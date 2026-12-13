@@ -13,6 +13,19 @@ String decodeUtf8(String input) {
   }
 }
 
+String pluralCategoryName(ExperienceCategory category) {
+  const plurals = {
+    'evento': 'Eventos',
+    'hotel': 'Hotéis',
+    'restaurante': 'Restaurantes',
+    'produtor rural': 'Produtores Rurais',
+    'ponto turístico': 'Pontos Turísticos',
+    'atração turística': 'Atrações Turísticas',
+    'loja': 'Lojas',
+  };
+  return plurals[category.name.toLowerCase()] ?? category.name;
+}
+
 Icon iconFromCategory({
   required ExperienceCategory experienceCategory,
   Color? color,
@@ -22,6 +35,7 @@ Icon iconFromCategory({
     case 'evento':
       return Icon(Elusive.star_empty, color: color, size: size);
     case 'atração turística':
+    case 'ponto turístico':
       return Icon(FontAwesome5.landmark, color: color, size: size);
     case 'restaurante':
       return Icon(Icons.restaurant, color: color, size: size);

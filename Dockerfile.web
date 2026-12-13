@@ -3,7 +3,8 @@ FROM ghcr.io/cirruslabs/flutter:stable AS build
 
 WORKDIR /app
 
-COPY pubspec.yaml pubspec.lock ./
+# pubspec.lock é gitignored neste repo, então copiamos só o pubspec.yaml.
+COPY pubspec.yaml ./
 RUN flutter pub get
 
 COPY . .
@@ -13,7 +14,6 @@ ARG API_URL
 ARG GOOGLE_MAPS_API_KEY
 RUN printf "API_URL = %s\nGOOGLE_MAPS_API_KEY = %s\n" "$API_URL" "$GOOGLE_MAPS_API_KEY" > .env
 
-RUN flutter pub get
 RUN flutter build web --release
 
 FROM nginx:alpine

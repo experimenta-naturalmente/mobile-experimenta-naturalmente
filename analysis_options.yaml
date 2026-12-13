@@ -8,6 +8,14 @@ linter:
     avoid_classes_with_only_static_members: false
 
 analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
   plugins:
     - dart_code_metrics
  

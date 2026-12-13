@@ -60,6 +60,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      - name: Atualizar specs do CocoaPods
+        run: |
+          rm -f ios/Podfile.lock
+          pod repo update
+
       - name: Build iOS (no codesign)
         run: flutter build ios --release --no-codesign
 

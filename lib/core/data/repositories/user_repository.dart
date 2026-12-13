@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:http/http.dart' as http;
 import 'package:turismo_rural_frontend/core/data/interfaces/i_user_repository.dart';
+import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/core/data/models/user.dart';
 
 class UserRepository implements IUserRepository {
@@ -19,7 +20,7 @@ class UserRepository implements IUserRepository {
       final jsonData = json.decode(response.body);
       return User.fromJson(jsonData as Map<String, dynamic>);
     } else {
-      throw Exception('Failed to load user');
+      throw Exception(httpErrorMessage(response, 'Falha ao carregar usuário'));
     }
   }
 

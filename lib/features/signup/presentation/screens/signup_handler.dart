@@ -49,7 +49,7 @@ class SignUpHandler extends StatelessWidget {
 
   Widget _getPage(BuildContext context, SignUpState state) {
     if (state is SignUpError) {
-      return const ErrorHandler();
+      return ErrorHandler(error: state.error);
     } else if (state is SignUpLoading) {
       return const Center(child: CircularProgressIndicator());
     } else if (state is SignUpPageInitialState) {

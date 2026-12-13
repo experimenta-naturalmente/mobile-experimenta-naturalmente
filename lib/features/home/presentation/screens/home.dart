@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
-import 'package:turismo_rural_frontend/core/widgets/shared/faded_divider.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_bloc.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_event.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_state.dart';
@@ -16,17 +15,12 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         if (state is HomeInitial) {
           context.read<HomeBloc>().add(HomeLoadData());
         }
-        if (state is HomeLoading) {
+        if (state is HomeLoading || state is HomeInitial) {
           return const Center(
             child: CircularProgressIndicator(),
           );
@@ -35,107 +29,56 @@ class HomeScreen extends StatelessWidget {
           return Center(
             child: ErrorHandler(
               error: state.error,
-              onRetry: () => context.read<HomeBloc>().add(
-                    HomeLoadData(),
-                  ),
+              onRetry: () => context.read<HomeBloc>().add(HomeLoadData()),
             ),
           );
         }
-        if (state is HomeLoaded) {
-          return Stack(
-            children: [
-              DoubleCircle(),
-              if (isLandscape)
-                _buildLandscapeLayout(
-                  context,
-                  screenWidth,
-                  screenHeight,
-                )
-              else
-                _buildPortraitLayout(
-                  context,
-                  screenWidth,
-                  screenHeight,
+        return Stack(
+          children: [
+            DoubleCircle(),
+            const _TopCircle(),
+            RefreshIndicator(
+              onRefresh: () async {
+                final bloc = context.read<HomeBloc>()..add(HomeLoadData());
+                await bloc.stream.firstWhere((s) => s is! HomeLoading);
+              },
+              child: const SingleChildScrollView(
+                physics: AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.only(bottom: 24),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    HomeHeader(),
+                    RoutesList(),
+                    EventCarousel(),
+                    SpotsList(),
+                  ],
                 ),
-            ],
-          );
-        }
-        return const SizedBox();
+              ),
+            ),
+          ],
+        );
       },
     );
   }
+}
 
-  Widget _buildPortraitLayout(
-    BuildContext context,
-    double screenWidth,
-    double screenHeight,
-  ) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const HomeHeader(),
-          const SizedBox(height: 16),
-          const EventCarousel(),
-          Center(
-            child: SizedBox(
-              width: screenWidth * 0.8,
-              child: const FadedDivider(),
-            ),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(left: 6.0),
-            child: SpotsList(),
-          ),
-          Center(
-            child: SizedBox(
-              width: screenWidth * 0.8,
-              child: const FadedDivider(),
-            ),
-          ),
-          const RoutesList(),
-        ],
-      ),
-    );
-  }
+class _TopCircle extends StatelessWidget {
+  const _TopCircle();
 
-  Widget _buildLandscapeLayout(
-    BuildContext context,
-    double screenWidth,
-    double screenHeight,
-  ) {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          const HomeHeader(),
-          Column(
-            children: [
-              SizedBox(height: screenHeight * 0.03),
-              const EventCarousel(),
-              Center(
-                child: SizedBox(
-                  width: screenWidth * 0.8,
-                  child: const FadedDivider(),
-                ),
-              ),
-              const RoutesList(),
-              Center(
-                child: SizedBox(
-                  width: screenWidth * 0.8,
-                  child: const FadedDivider(),
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 12,
-                  top: screenHeight * 0.02,
-                  bottom: screenHeight * 0.02,
-                ),
-                child: const SpotsList(),
-              ),
-            ],
-          ),
-        ],
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size.width * 1.1;
+    return Positioned(
+      top: -size * 0.72,
+      left: -size * 0.3,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.6),
+        ),
       ),
     );
   }

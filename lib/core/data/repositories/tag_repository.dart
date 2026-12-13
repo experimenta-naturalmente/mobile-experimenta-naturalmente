@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:turismo_rural_frontend/core/data/interfaces/i_tag_repository.dart';
+import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
 import 'package:turismo_rural_frontend/core/data/models/tag.dart';
 
@@ -22,7 +23,7 @@ class TagRepository implements ITagRepository {
           )
           .toSet();
     } else {
-      throw Exception('Failed to load categories');
+      throw Exception(httpErrorMessage(response, 'Falha ao carregar tags'));
     }
   }
 
@@ -39,7 +40,9 @@ class TagRepository implements ITagRepository {
           )
           .toSet();
     } else {
-      throw Exception('Failed to load categories');
+      throw Exception(
+        httpErrorMessage(response, 'Falha ao carregar tags da categoria'),
+      );
     }
   }
 }

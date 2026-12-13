@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:turismo_rural_frontend/core/data/interfaces/i_route_repository.dart';
+import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
 
 class RouteRepository implements IRouteRepository {
@@ -29,7 +30,7 @@ class RouteRepository implements IRouteRepository {
     try {
       final response = await http.get(apiUri.replace(path: 'route'));
       if (response.statusCode != 200) {
-        throw Exception('Falha ao carregar rotas (HTTP ${response.statusCode})');
+        throw Exception(httpErrorMessage(response, 'Falha ao carregar rotas'));
       }
 
       final routes = json.decode(response.body) as List<dynamic>;
@@ -38,8 +39,8 @@ class RouteRepository implements IRouteRepository {
             (route) => TouristicRoute.fromJson(route as Map<String, dynamic>),
           )
           .toSet();
-    } on SocketException {
-      throw Exception('Sem conexão com a internet ao carregar rotas.');
+    } on SocketException catch (e) {
+      throw Exception('Sem acesso à API ao carregar rotas. $e');
     }
   }
 }
