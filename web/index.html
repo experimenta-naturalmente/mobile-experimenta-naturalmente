@@ -41,7 +41,31 @@
 </head>
 <body>
   <script>
-    window.addEventListener('load', function(ev) {
+    // google_maps_flutter (web) exige o script da Maps JS API carregado antes do app.
+    // A chave vem do mesmo .env que o flutter_dotenv usa (servido como asset).
+    async function loadGoogleMaps() {
+      try {
+        const res = await fetch('assets/.env', { cache: 'no-store' });
+        if (!res.ok) return;
+        const match = (await res.text()).match(/^\s*GOOGLE_MAPS_API_KEY\s*=\s*(.+?)\s*$/m);
+        if (!match || !match[1]) {
+          console.warn('GOOGLE_MAPS_API_KEY ausente no .env; o mapa não será exibido.');
+          return;
+        }
+        await new Promise(function(resolve) {
+          const script = document.createElement('script');
+          script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(match[1]);
+          script.onload = resolve;
+          script.onerror = resolve;
+          document.head.appendChild(script);
+        });
+      } catch (e) {
+        console.warn('Falha ao carregar o Google Maps:', e);
+      }
+    }
+
+    window.addEventListener('load', async function(ev) {
+      await loadGoogleMaps();
       // Download main.dart.js
       _flutter.loader.loadEntrypoint({
         serviceWorker: {

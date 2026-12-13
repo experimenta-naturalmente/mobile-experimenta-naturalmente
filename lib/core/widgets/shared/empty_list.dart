@@ -14,7 +14,7 @@ class EmptyList extends StatelessWidget {
       padding: const EdgeInsets.all(24.0),
       child: Text(
         message,
-        style: Theme.of(context).textTheme.displaySmall,
+        style: Theme.of(context).textTheme.headlineSmall,
         textAlign: TextAlign.center,
       ),
     );
