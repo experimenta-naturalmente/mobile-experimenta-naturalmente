@@ -122,7 +122,7 @@ class LoginScreen extends StatelessWidget {
     return Stack(
       children: [
         Positioned(
-          top: -circleSize * 0.55,
+          top: -circleSize * 0.72,
           right: -circleSize * 0.42,
           child: Container(
             width: circleSize,
@@ -134,7 +134,7 @@ class LoginScreen extends StatelessWidget {
           ),
         ),
         Positioned(
-          bottom: -circleSize * 0.55,
+          bottom: -circleSize * 0.72,
           left: -circleSize * 0.42,
           child: Container(
             width: circleSize,

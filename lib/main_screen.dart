@@ -175,26 +175,17 @@ class _MainScreenState extends State<MainScreen> {
       return null;
     }
     if (currPage == AppPage.login) {
-      return PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: BlocBuilder<LoginBloc, LoginState>(
-          builder: (context, loginState) {
-            final isLoggedIn = loginState is ProfileState;
-            return AppBar(
-              centerTitle: true,
-              backgroundColor: isLoggedIn ? null : Colors.white,
-              surfaceTintColor: isLoggedIn ? null : Colors.transparent,
-              elevation: isLoggedIn ? null : 0,
-              title: isLoggedIn
-                  ? GradientText(text: _getAppBarTitle(currPage))
-                  : null,
-              leading: IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () {
-                  navigatorReturn(context);
-                },
-              ),
-            );
+      final isLoggedIn = context.watch<LoginBloc>().state is ProfileState;
+      if (!isLoggedIn) {
+        return null;
+      }
+      return AppBar(
+        centerTitle: true,
+        title: GradientText(text: _getAppBarTitle(currPage)),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            navigatorReturn(context);
           },
         ),
       );
