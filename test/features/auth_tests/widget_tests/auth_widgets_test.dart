@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
-import 'package:turismo_rural_frontend/core/widgets/shared/submit_button.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_event.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_state.dart';
@@ -90,6 +89,6 @@ void main() {
 
     // Verifica se o formulário de login está presente
     expect(find.byType(TextFormField), findsNWidgets(2)); // Usuário e senha
-    expect(find.byType(SubmitButton), findsOneWidget); // Botão de envio
+    expect(find.text('Entrar'), findsOneWidget); // Botão de envio
   });
 }
