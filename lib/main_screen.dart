@@ -103,6 +103,17 @@ class _MainScreenState extends State<MainScreen> {
                     appBar: _getAppBar(context, state.currentPage),
                     resizeToAvoidBottomInset: true,
                     bottomNavigationBar: NavigationBar(
+                      labelTextStyle: WidgetStateProperty.resolveWith(
+                        (states) {
+                          final selected =
+                              states.contains(WidgetState.selected);
+                          return TextStyle(
+                            fontSize: 11,
+                            fontWeight:
+                                selected ? FontWeight.w600 : FontWeight.w500,
+                          );
+                        },
+                      ),
                       onDestinationSelected: (int index) {
                         context
                             .read<NavigationCubit>()
