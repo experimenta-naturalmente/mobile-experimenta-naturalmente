@@ -11,10 +11,12 @@ import 'package:turismo_rural_frontend/features/auth/bloc/login_state.dart';
 import 'package:turismo_rural_frontend/features/auth/presentation/screens/login.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_event.dart';
+import 'package:turismo_rural_frontend/features/experiences/bloc/experience_state.dart';
 import 'package:turismo_rural_frontend/features/experiences/presentation/screens/experience_screen.dart';
 import 'package:turismo_rural_frontend/features/home/presentation/screens/home.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_bloc.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_event.dart';
+import 'package:turismo_rural_frontend/features/routes/bloc/route_state.dart';
 import 'package:turismo_rural_frontend/features/routes/presentation/screens/route_screen.dart';
 import 'package:turismo_rural_frontend/features/signup/bloc/signup_bloc.dart';
 import 'package:turismo_rural_frontend/features/signup/bloc/signup_event.dart';
@@ -179,16 +181,16 @@ class _MainScreenState extends State<MainScreen> {
       if (!isLoggedIn) {
         return null;
       }
-      return AppBar(
-        centerTitle: true,
-        title: GradientText(text: _getAppBarTitle(currPage)),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () {
-            navigatorReturn(context);
-          },
-        ),
-      );
+    }
+    if (currPage == AppPage.experiences) {
+      if (context.watch<ExperienceBloc>().state is! ExperienceDetailsState) {
+        return null;
+      }
+    }
+    if (currPage == AppPage.routes) {
+      if (context.watch<RouteBloc>().state is! RouteDetailsState) {
+        return null;
+      }
     }
     return AppBar(
       centerTitle: true,
