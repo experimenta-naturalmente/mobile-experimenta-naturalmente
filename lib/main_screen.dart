@@ -88,32 +88,59 @@ class _MainScreenState extends State<MainScreen> {
             context.read<NavigationCubit>().navigateTo(appPage: AppPage.home);
           }
         },
-        child: BlocBuilder<NavigationCubit, NavigationState>(
-          builder: (context, state) {
-            return BlocBuilder<LoginBloc, LoginState>(
-              builder: (context, loginState) {
-                final isLoggedIn = loginState is ProfileState;
-                final tabs = _tabs(isLoggedIn);
-                return Scaffold(
-                  appBar: _getAppBar(context, state.currentPage),
-                  resizeToAvoidBottomInset: true,
-                  bottomNavigationBar: NavigationBar(
-                    onDestinationSelected: (int index) {
-                      context
-                          .read<NavigationCubit>()
-                          .navigateTo(appPage: tabs[index]);
-                    },
-                    selectedIndex: getTabIndex(state.currentPage, tabs),
-                    destinations: _destinations(isLoggedIn),
-                  ),
-                  body: _getPage(state.currentPage, context),
-                );
-              },
-            );
-          },
+        child: BlocListener<NavigationCubit, NavigationState>(
+          listenWhen: (previous, current) =>
+              previous.currentPage != current.currentPage ||
+              previous.selectedItem != current.selectedItem,
+          listener: _onNavigationChanged,
+          child: BlocBuilder<NavigationCubit, NavigationState>(
+            builder: (context, state) {
+              return BlocBuilder<LoginBloc, LoginState>(
+                builder: (context, loginState) {
+                  final isLoggedIn = loginState is ProfileState;
+                  final tabs = _tabs(isLoggedIn);
+                  return Scaffold(
+                    appBar: _getAppBar(context, state.currentPage),
+                    resizeToAvoidBottomInset: true,
+                    bottomNavigationBar: NavigationBar(
+                      onDestinationSelected: (int index) {
+                        context
+                            .read<NavigationCubit>()
+                            .navigateTo(appPage: tabs[index]);
+                      },
+                      selectedIndex: getTabIndex(state.currentPage, tabs),
+                      destinations: _destinations(isLoggedIn),
+                    ),
+                    body: _getPage(state),
+                  );
+                },
+              );
+            },
+          ),
         ),
       ),
     );
+  }
+
+  void _onNavigationChanged(BuildContext context, NavigationState state) {
+    if (state.currentPage == AppPage.experiences) {
+      final item = state.selectedItem;
+      if (item is Experience) {
+        context.read<ExperienceBloc>().add(ExperienceSelected(item));
+      } else if (item is int) {
+        context.read<ExperienceBloc>().add(LoadExperienceDetails(item));
+      } else {
+        context.read<ExperienceBloc>().add(LoadExperienceCategories());
+      }
+      return;
+    }
+
+    if (state.currentPage == AppPage.routes &&
+        state.selectedItem is TouristicRoute) {
+      context
+          .read<RouteBloc>()
+          .add(RouteSelected(state.selectedItem as TouristicRoute));
+    }
   }
 
   int getTabIndex(AppPage page, List<AppPage> tabs) {
@@ -124,30 +151,18 @@ class _MainScreenState extends State<MainScreen> {
     return index >= 0 ? index : 0;
   }
 
-  Widget _getPage(AppPage currentPage, BuildContext context) {
-    switch (currentPage) {
+  Widget _getPage(NavigationState state) {
+    switch (state.currentPage) {
       case AppPage.home:
         return const HomeScreen();
       case AppPage.experiences:
-        final item = context.read<NavigationCubit>().state.selectedItem;
-        if (item != null) {
-          if (item is Experience) {
-            context.read<ExperienceBloc>().add(ExperienceSelected(item));
-          } else if (item is int) {
-            context.read<ExperienceBloc>().add(LoadExperienceDetails(item));
-          }
-        } else {
-          context.read<ExperienceBloc>().add(LoadExperienceCategories());
-        }
         return const ExperiencesScreen();
       case AppPage.login:
         return const LoginScreen();
       case AppPage.register:
         return const SignUpHandler();
       case AppPage.routes:
-        final item = context.read<NavigationCubit>().state.selectedItem;
-        if (item is TouristicRoute) {
-          context.read<RouteBloc>().add(RouteSelected(item));
+        if (state.selectedItem is TouristicRoute) {
           return const RouteScreen();
         }
         return const HomeScreen();

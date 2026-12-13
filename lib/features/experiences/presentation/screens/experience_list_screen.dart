@@ -21,7 +21,11 @@ class ExperienceListScreen extends StatelessWidget {
     return BlocBuilder<ExperienceBloc, ExperienceState>(
       builder: (BuildContext context, ExperienceState state) {
         if (state is ExperienceInitialState) {
-          context.read<ExperienceBloc>().add(LoadExperienceCategories());
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            context.read<ExperienceBloc>().add(LoadExperienceCategories());
+          });
+          return const LoadingIndicator();
         }
         if (state is ExperienceCategoriesLoadingState) {
           return const LoadingIndicator();
