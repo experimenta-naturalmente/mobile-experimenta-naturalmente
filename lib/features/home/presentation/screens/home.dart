@@ -33,6 +33,7 @@ class HomeScreen extends StatelessWidget {
           );
         }
         return Stack(
+          fit: StackFit.expand,
           children: [
             const _TopCircle(),
             const _BottomRightCircle(),
