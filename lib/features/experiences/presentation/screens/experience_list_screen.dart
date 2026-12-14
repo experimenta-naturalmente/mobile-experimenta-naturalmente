@@ -13,64 +13,112 @@ import 'package:turismo_rural_frontend/features/experiences/bloc/experience_stat
 import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/experience_category_tabview.dart';
 import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/experience_widget.dart';
 
-class ExperienceListScreen extends StatelessWidget {
+class ExperienceListScreen extends StatefulWidget {
   const ExperienceListScreen();
 
   @override
+  State<ExperienceListScreen> createState() => _ExperienceListScreenState();
+}
+
+class _ExperienceListScreenState extends State<ExperienceListScreen> {
+  final SearchController _searchController = SearchController();
+  String _searchQuery = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  void _onSearchChanged(String value) {
+    setState(() {
+      _searchQuery = value;
+    });
+  }
+
+  void _clearSearch() {
+    _searchController.clear();
+    setState(() {
+      _searchQuery = '';
+    });
+  }
+
+  Set<Experience> _filterExperiences(Set<Experience> experiences) {
+    final query = _searchQuery.trim().toLowerCase();
+    if (query.isEmpty) {
+      return experiences;
+    }
+
+    return experiences.where((experience) {
+      final nameMatch = experience.name.toLowerCase().contains(query);
+      final descriptionMatch =
+          experience.description.toLowerCase().contains(query);
+      final tagsMatch = experience.tags.any(
+        (tag) => tag.name.toLowerCase().contains(query),
+      );
+      return nameMatch || descriptionMatch || tagsMatch;
+    }).toSet();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ExperienceBloc, ExperienceState>(
-      builder: (BuildContext context, ExperienceState state) {
-        if (state is ExperienceInitialState) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (!context.mounted) return;
-            context.read<ExperienceBloc>().add(LoadExperienceCategories());
-          });
-          return const LoadingIndicator();
-        }
-        if (state is ExperienceCategoriesLoadingState) {
-          return const LoadingIndicator();
-        }
-        if (state is ExperienceListLoadingState) {
-          return Stack(
-            children: [
-              DoubleCircle(),
-              Column(
-                children: [
-                  _buildExperienceListHeader(
-                    state.categories,
-                    state.selectedCategory,
-                    context,
-                  ),
-                  const LoadingIndicator(),
-                ],
-              ),
-            ],
-          );
-        }
-        if (state is ExperienceListLoadSuccessState) {
-          return Stack(
-            children: [
-              DoubleCircle(),
-              Column(
-                children: [
-                  _buildExperienceListHeader(
-                    state.categories,
-                    state.selectedCategory,
-                    context,
-                  ),
-                  Expanded(
-                    child: _buildExperiencesList(
-                      state.experiences,
+    return SafeArea(
+      bottom: false,
+      child: BlocBuilder<ExperienceBloc, ExperienceState>(
+        builder: (BuildContext context, ExperienceState state) {
+          if (state is ExperienceInitialState) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) return;
+              context.read<ExperienceBloc>().add(LoadExperienceCategories());
+            });
+            return const LoadingIndicator();
+          }
+          if (state is ExperienceCategoriesLoadingState) {
+            return const LoadingIndicator();
+          }
+          if (state is ExperienceListLoadingState) {
+            return Stack(
+              children: [
+                DoubleCircle(),
+                Column(
+                  children: [
+                    _buildExperienceListHeader(
+                      state.categories,
                       state.selectedCategory,
+                      context,
                     ),
-                  ),
-                ],
-              ),
-            ],
-          );
-        }
-        return Container();
-      },
+                    const LoadingIndicator(),
+                  ],
+                ),
+              ],
+            );
+          }
+          if (state is ExperienceListLoadSuccessState) {
+            final filteredExperiences = _filterExperiences(state.experiences);
+            return Stack(
+              children: [
+                DoubleCircle(),
+                Column(
+                  children: [
+                    _buildExperienceListHeader(
+                      state.categories,
+                      state.selectedCategory,
+                      context,
+                    ),
+                    Expanded(
+                      child: _buildExperiencesList(
+                        filteredExperiences,
+                        state.selectedCategory,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            );
+          }
+          return Container();
+        },
+      ),
     );
   }
 
@@ -80,12 +128,21 @@ class ExperienceListScreen extends StatelessWidget {
     BuildContext context,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(left: 12.0, right: 12.0, top: 12.0),
+      padding: const EdgeInsets.only(left: 12.0, right: 12.0, top: 16.0),
       child: Column(
         children: [
-          const SearchBar(
-            leading: Icon(Icons.search),
+          SearchBar(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            leading: const Icon(Icons.search),
             hintText: 'O que você deseja buscar?',
+            trailing: [
+              if (_searchQuery.isNotEmpty)
+                IconButton.outlined(
+                  onPressed: _clearSearch,
+                  icon: const Icon(Icons.close),
+                ),
+            ],
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8.0),
@@ -109,11 +166,13 @@ class ExperienceListScreen extends StatelessWidget {
     ExperienceCategory selectedCategory,
   ) {
     if (experiences.isEmpty) {
+      final hasSearch = _searchQuery.trim().isNotEmpty;
       return SizedBox(
         width: double.infinity,
         child: EmptyList(
-          message:
-              'Nenhum ${selectedCategory.name.toLowerCase()} disponível',
+          message: hasSearch
+              ? 'Nenhum resultado para "$_searchQuery"'
+              : 'Nenhum ${selectedCategory.name.toLowerCase()} disponível',
         ),
       );
     }

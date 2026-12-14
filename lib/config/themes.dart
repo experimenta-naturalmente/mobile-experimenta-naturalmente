@@ -5,7 +5,7 @@ class AppTheme {
   final searchBarTheme = SearchBarThemeData(
     shadowColor: WidgetStateProperty.all(Colors.transparent),
     padding: WidgetStateProperty.all(
-      const EdgeInsets.only(left: 16),
+      const EdgeInsets.only(left: 16, right: 8),
     ),
     shape: WidgetStateProperty.all(
       RoundedRectangleBorder(
