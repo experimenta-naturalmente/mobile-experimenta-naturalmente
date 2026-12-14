@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
+import 'package:turismo_rural_frontend/core/data/models/spot.dart';
+import 'package:turismo_rural_frontend/core/utils/opening_hours_format.dart';
 
 class ExperienceAbout extends StatelessWidget {
   final Experience experience;
@@ -8,6 +10,10 @@ class ExperienceAbout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hoursLabel = experience is Spot
+        ? todayOpeningHoursLabel(experience.openingHours, DateTime.now())
+        : null;
+
     return SingleChildScrollView(
       child: Container(
         margin: const EdgeInsets.only(top: 16),
@@ -23,12 +29,23 @@ class ExperienceAbout extends StatelessWidget {
                     margin: const EdgeInsets.only(right: 6),
                     child: const Icon(Icons.sticky_note_2_outlined),
                   ),
-                  Text(
-                    experience.name,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Flexible(
+                    child: Text(
+                      experience.name,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                 ],
               ),
+              if (hoursLabel != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  hoursLabel,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
                 experience.description,

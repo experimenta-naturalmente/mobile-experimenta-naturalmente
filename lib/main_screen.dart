@@ -273,11 +273,14 @@ class _MainScreenState extends State<MainScreen> {
     if (currPage == AppPage.maps || currPage == AppPage.favorites) {
       return null;
     }
+    final title = _getAppBarTitle(currPage);
     return AppBar(
       centerTitle: true,
-      title: GradientText(
-        text: _getAppBarTitle(currPage),
-      ),
+      title: title.isEmpty
+          ? null
+          : GradientText(
+              text: title,
+            ),
       leading: IconButton(
         icon: const Icon(Icons.arrow_back),
         onPressed: () {
@@ -292,7 +295,8 @@ class _MainScreenState extends State<MainScreen> {
       case AppPage.home:
         return 'Home';
       case AppPage.experiences:
-        return 'Experiências';
+        // AppBar só aparece nos detalhes; título "Experiências" removido.
+        return '';
       case AppPage.maps:
         return 'Mapa';
       case AppPage.login:

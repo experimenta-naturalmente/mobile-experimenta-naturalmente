@@ -23,6 +23,8 @@ class ExperienceTabBar extends StatelessWidget {
       child: Column(
         children: [
           const TabBar(
+            isScrollable: true,
+            tabAlignment: TabAlignment.start,
             tabs: myTabs,
           ),
           Expanded(
