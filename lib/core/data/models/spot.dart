@@ -22,6 +22,10 @@ class Spot extends Experience {
     required super.tags,
     required super.attachments,
     required super.address,
+    super.rating,
+    super.userRatingCount,
+    super.latitude,
+    super.longitude,
   });
 
   factory Spot.fromJsonProfile(Map<String, dynamic> json) {
@@ -40,6 +44,10 @@ class Spot extends Experience {
       phone: json['phone'] as String,
       description: decodeUtf8(json['description'] as String),
       address: Address.fromJson(json['address'] as Map<String, dynamic>),
+      rating: jsonDouble(json['rating']),
+      userRatingCount: jsonInt(json['userRatingCount']),
+      latitude: jsonDouble(json['latitude']),
+      longitude: jsonDouble(json['longitude']),
       category:
           ExperienceCategory.fromJson(json['category'] as Map<String, dynamic>),
       socialNetworks: const [],
@@ -73,6 +81,10 @@ class Spot extends Experience {
       phone: json['phone'] as String,
       description: decodeUtf8(json['description'] as String),
       address: Address.fromJson(json['address'] as Map<String, dynamic>),
+      rating: jsonDouble(json['rating']),
+      userRatingCount: jsonInt(json['userRatingCount']),
+      latitude: jsonDouble(json['latitude']),
+      longitude: jsonDouble(json['longitude']),
       category: categories.firstWhere(
         (category) =>
             category.categoryId ==
@@ -113,6 +125,10 @@ class Spot extends Experience {
       phone: json['phone'] as String,
       description: decodeUtf8(json['description'] as String),
       address: Address.fromJson(json['address'] as Map<String, dynamic>),
+      rating: jsonDouble(json['rating']),
+      userRatingCount: jsonInt(json['userRatingCount']),
+      latitude: jsonDouble(json['latitude']),
+      longitude: jsonDouble(json['longitude']),
       category: category,
       socialNetworks: const [],
       tags: (json['tags'] as List? ?? [])

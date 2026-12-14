@@ -25,6 +25,10 @@ class Event extends Experience {
     required super.tags,
     required super.attachments,
     required super.address,
+    super.rating,
+    super.userRatingCount,
+    super.latitude,
+    super.longitude,
   });
 
   factory Event.fromJson(
@@ -42,6 +46,10 @@ class Event extends Experience {
       phone: json['phone'] as String,
       description: decodeUtf8(json['description'] as String),
       address: Address.fromJson(json['address'] as Map<String, dynamic>),
+      rating: jsonDouble(json['rating']),
+      userRatingCount: jsonInt(json['userRatingCount']),
+      latitude: jsonDouble(json['latitude']),
+      longitude: jsonDouble(json['longitude']),
       category: categories.firstWhere(
         (category) =>
             category.categoryId ==
