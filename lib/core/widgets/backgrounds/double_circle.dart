@@ -32,7 +32,7 @@ class DoubleCircle extends StatelessWidget {
                               Theme.of(context)
                                   .colorScheme
                                   .primaryContainer
-                                  .withOpacity(0.4),
+                                  .withValues(alpha: 0.8),
                               BlendMode.srcIn,
                             ),
                           ),
@@ -53,7 +53,7 @@ class DoubleCircle extends StatelessWidget {
                       Theme.of(context)
                           .colorScheme
                           .primaryContainer
-                          .withOpacity(0.25),
+                          .withValues(alpha: 0.6),
                       BlendMode.srcIn,
                     ),
                   ),
