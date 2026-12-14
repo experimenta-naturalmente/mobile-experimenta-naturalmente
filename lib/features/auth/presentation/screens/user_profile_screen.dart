@@ -1,10 +1,12 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'dart:typed_data';
+
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:turismo_rural_frontend/core/data/models/user.dart';
+import 'package:turismo_rural_frontend/core/data/repositories/user_data_repository.dart';
 import 'package:turismo_rural_frontend/core/widgets/backgrounds/top_bottom_circle.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
@@ -24,6 +26,27 @@ class UserProfileScreen extends StatefulWidget {
 
 class _UserProfileScreenState extends State<UserProfileScreen> {
   bool _updatingAvatar = false;
+  Uint8List? _avatarBytes;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAvatar();
+  }
+
+  Future<void> _loadAvatar() async {
+    if (firebase_auth.FirebaseAuth.instance.currentUser == null) {
+      return;
+    }
+    try {
+      final bytes = await context.read<UserDataRepository>().fetchProfileImage();
+      if (mounted && bytes != null) {
+        setState(() {
+          _avatarBytes = bytes;
+        });
+      }
+    } catch (_) {}
+  }
 
   Future<void> _pickAndUploadAvatar() async {
     final currentUser = firebase_auth.FirebaseAuth.instance.currentUser;
@@ -53,12 +76,18 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     });
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(currentUser.uid).set(
-        {
-          'profileImage': Blob(compressed),
-        },
-        SetOptions(merge: true),
-      );
+      await context.read<UserDataRepository>().uploadProfileImage(compressed);
+      if (mounted) {
+        setState(() {
+          _avatarBytes = compressed;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Falha ao atualizar a foto de perfil.')),
+        );
+      }
     } finally {
       if (mounted) {
         setState(() {
@@ -141,27 +170,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       );
     }
 
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('users')
-          .doc(currentUser.uid)
-          .snapshots(),
-      builder: (context, snapshot) {
-        final data = snapshot.data?.data();
-        final imageBlob = data?['profileImage'];
+    final avatarBytes = _avatarBytes;
+    if (avatarBytes != null) {
+      return _buildAvatarFrame(
+        context,
+        backgroundImage: MemoryImage(avatarBytes),
+      );
+    }
 
-        if (imageBlob is Blob) {
-          return _buildAvatarFrame(
-            context,
-            backgroundImage: MemoryImage(imageBlob.bytes),
-          );
-        }
-
-        return _buildAvatarFrame(
-          context,
-          child: const Icon(Icons.person),
-        );
-      },
+    return _buildAvatarFrame(
+      context,
+      child: const Icon(Icons.person),
     );
   }
 

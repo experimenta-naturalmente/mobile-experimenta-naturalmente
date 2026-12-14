@@ -1,10 +1,10 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:turismo_rural_frontend/core/data/models/user.dart';
+import 'package:turismo_rural_frontend/core/data/repositories/user_data_repository.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_event.dart';
 import 'package:turismo_rural_frontend/features/auth/presentation/screens/change_password_screen.dart';
@@ -51,7 +51,7 @@ class _ProfileDetailsState extends State<ProfileDetails> {
       mask: '(##)#####-####',
       newValue: TextEditingValue(text: _phoneController.text),
     );
-    _loadUserProfileFromFirestore();
+    _loadUserProfile();
   }
 
   @override
@@ -63,18 +63,16 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     super.dispose();
   }
 
-  Future<void> _loadUserProfileFromFirestore() async {
+  Future<void> _loadUserProfile() async {
     final currentUser = firebase_auth.FirebaseAuth.instance.currentUser;
     if (currentUser == null) {
       return;
     }
 
-    final doc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(currentUser.uid)
-        .get();
-    final data = doc.data();
-    if (data == null) {
+    final UserProfileData profile;
+    try {
+      profile = await context.read<UserDataRepository>().fetchProfile();
+    } catch (_) {
       return;
     }
 
@@ -83,14 +81,12 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     }
 
     setState(() {
-      _nameController.text = data['name']?.toString().isNotEmpty == true
-          ? data['name'].toString()
-          : widget.user.name;
-      _emailController.text = data['email']?.toString().isNotEmpty == true
-          ? data['email'].toString()
-          : widget.user.email;
-      _cpfController.text = data['cpf']?.toString() ?? widget.user.cpf;
-      _phoneController.text = data['phone']?.toString() ?? widget.user.phone;
+      _nameController.text =
+          profile.name.isNotEmpty ? profile.name : widget.user.name;
+      _emailController.text =
+          profile.email.isNotEmpty ? profile.email : widget.user.email;
+      _cpfController.text = profile.cpf;
+      _phoneController.text = profile.phone;
       _cpfController.value = _cpfMaskFormatter.updateMask(
         mask: '###.###.###-##',
         newValue: TextEditingValue(text: _cpfController.text),
@@ -113,12 +109,9 @@ class _ProfileDetailsState extends State<ProfileDetails> {
     });
 
     try {
-      await FirebaseFirestore.instance.collection('users').doc(currentUser.uid).set(
-        {
-          'phone': _phoneController.text.trim(),
-        },
-        SetOptions(merge: true),
-      );
+      await context
+          .read<UserDataRepository>()
+          .saveProfile(phone: _phoneController.text.trim());
 
       if (!mounted) {
         return;

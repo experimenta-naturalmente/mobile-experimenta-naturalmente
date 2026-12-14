@@ -1,7 +1,8 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:turismo_rural_frontend/core/data/repositories/user_data_repository.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/submit_button.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -70,6 +71,7 @@ class _SignupScreenState extends State<SignupScreen> {
       return;
     }
 
+    final userDataRepository = context.read<UserDataRepository>();
     try {
       // Create user with Firebase Auth
       final userCredential = await FirebaseAuth.instance.createUserWithEmailAndPassword(
@@ -80,19 +82,13 @@ class _SignupScreenState extends State<SignupScreen> {
       // Update user display name
       await userCredential.user?.updateDisplayName(_nameController.text);
 
-      final createdUser = userCredential.user;
-      if (createdUser != null) {
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(createdUser.uid)
-            .set({
-          'uid': createdUser.uid,
-          'name': _nameController.text.trim(),
-          'email': _emailController.text.trim(),
-          'cpf': _cpfController.text.trim(),
-          'phone': _phoneController.text.trim(),
-          'createdAt': FieldValue.serverTimestamp(),
-        }, SetOptions(merge: true));
+      if (userCredential.user != null) {
+        await userDataRepository.saveProfile(
+          name: _nameController.text.trim(),
+          email: _emailController.text.trim(),
+          cpf: _cpfController.text.trim(),
+          phone: _phoneController.text.trim(),
+        );
       }
 
       if (!mounted) return;

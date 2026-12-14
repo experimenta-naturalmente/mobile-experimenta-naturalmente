@@ -69,7 +69,7 @@ class MainApp extends StatelessWidget {
           create: (_) => UserRepository(apiUri: apiUri),
         ),
         Provider<UserDataRepository>(
-          create: (_) => UserDataRepository(),
+          create: (_) => UserDataRepository(apiUri: apiUri),
         ),
         Provider<LocationService>(
           create: (_) => LocationService(),

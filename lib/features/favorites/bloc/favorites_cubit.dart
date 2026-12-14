@@ -13,7 +13,7 @@ class FavoritesCubit extends Cubit<Set<int>> {
   Future<void> load(String uid) async {
     _uid = uid;
     try {
-      final ids = await userDataRepository.fetchFavoriteIds(uid);
+      final ids = await userDataRepository.fetchFavoriteIds();
       if (_uid == uid) {
         emit(ids);
       }
@@ -34,9 +34,9 @@ class FavoritesCubit extends Cubit<Set<int>> {
     );
     try {
       if (isFavorite) {
-        await userDataRepository.removeFavorite(uid, experienceId);
+        await userDataRepository.removeFavorite(experienceId);
       } else {
-        await userDataRepository.addFavorite(uid, experienceId);
+        await userDataRepository.addFavorite(experienceId);
       }
     } catch (_) {
       if (_uid == uid) {

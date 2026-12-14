@@ -18,7 +18,7 @@ class UserLocationCubit extends Cubit<Coordinates?> {
   Future<void> load(String uid) async {
     _uid = uid;
     try {
-      final lastLocation = await userDataRepository.fetchLastLocation(uid);
+      final lastLocation = await userDataRepository.fetchLastLocation();
       if (_uid == uid && lastLocation != null && state == null) {
         emit(lastLocation);
       }
@@ -37,7 +37,7 @@ class UserLocationCubit extends Cubit<Coordinates?> {
     }
     emit(location);
     try {
-      await userDataRepository.saveLastLocation(uid, location);
+      await userDataRepository.saveLastLocation(location);
     } catch (_) {}
   }
 
