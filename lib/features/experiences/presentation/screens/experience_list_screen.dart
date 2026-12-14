@@ -59,7 +59,10 @@ class ExperienceListScreen extends StatelessWidget {
                     context,
                   ),
                   Expanded(
-                    child: _buildExperiencesList(state.experiences),
+                    child: _buildExperiencesList(
+                      state.experiences,
+                      state.selectedCategory,
+                    ),
                   ),
                 ],
               ),
@@ -101,9 +104,18 @@ class ExperienceListScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildExperiencesList(Set<Experience> experiences) {
+  Widget _buildExperiencesList(
+    Set<Experience> experiences,
+    ExperienceCategory selectedCategory,
+  ) {
     if (experiences.isEmpty) {
-      return SizedBox(width: double.infinity, child: EmptyList());
+      return SizedBox(
+        width: double.infinity,
+        child: EmptyList(
+          message:
+              'Nenhum ${selectedCategory.name.toLowerCase()} disponível',
+        ),
+      );
     }
     return ListView.builder(
       padding: const EdgeInsets.only(left: 8, bottom: 8),
