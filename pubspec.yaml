@@ -46,6 +46,7 @@ dependencies:
       ref: master
   universal_io: ^2.2.2
   validators: ^3.0.0
+  geolocator: ^14.0.2
 dev_dependencies:
   bloc_test: ^9.1.7
   build_runner: ^2.4.9

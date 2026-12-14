@@ -10,12 +10,16 @@ import 'package:turismo_rural_frontend/config/themes.dart';
 import 'package:turismo_rural_frontend/core/data/repositories/experience_repository.dart';
 import 'package:turismo_rural_frontend/core/data/repositories/route_repository.dart';
 import 'package:turismo_rural_frontend/core/data/repositories/tag_repository.dart';
+import 'package:turismo_rural_frontend/core/data/repositories/user_data_repository.dart';
 import 'package:turismo_rural_frontend/core/data/repositories/user_repository.dart';
 import 'package:turismo_rural_frontend/core/services/file/file_service.dart';
+import 'package:turismo_rural_frontend/core/services/location/location_service.dart';
+import 'package:turismo_rural_frontend/core/services/location/user_location_cubit.dart';
 import 'package:turismo_rural_frontend/core/services/maps/data/google_maps_api.dart';
 import 'package:turismo_rural_frontend/core/services/maps/maps.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc.dart';
+import 'package:turismo_rural_frontend/features/favorites/bloc/favorites_cubit.dart';
 import 'package:turismo_rural_frontend/features/home/bloc/home_bloc.dart';
 import 'package:turismo_rural_frontend/features/routes/bloc/route_bloc.dart';
 import 'package:turismo_rural_frontend/features/signup/bloc/signup_bloc.dart';
@@ -64,6 +68,12 @@ class MainApp extends StatelessWidget {
         Provider<UserRepository>(
           create: (_) => UserRepository(apiUri: apiUri),
         ),
+        Provider<UserDataRepository>(
+          create: (_) => UserDataRepository(),
+        ),
+        Provider<LocationService>(
+          create: (_) => LocationService(),
+        ),
       ],
       builder: (context, child) {
         return MultiBlocProvider(
@@ -97,6 +107,20 @@ class MainApp extends StatelessWidget {
               create: (context) => RouteBloc(
                 routeRepository:
                     Provider.of<RouteRepository>(context, listen: false),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => FavoritesCubit(
+                userDataRepository:
+                    Provider.of<UserDataRepository>(context, listen: false),
+              ),
+            ),
+            BlocProvider(
+              create: (context) => UserLocationCubit(
+                userDataRepository:
+                    Provider.of<UserDataRepository>(context, listen: false),
+                locationService:
+                    Provider.of<LocationService>(context, listen: false),
               ),
             ),
             BlocProvider(

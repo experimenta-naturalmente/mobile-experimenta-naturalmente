@@ -1,8 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
+import 'package:turismo_rural_frontend/core/services/location/user_location_cubit.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/gradient_text.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
@@ -12,6 +14,7 @@ import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_event.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_state.dart';
 import 'package:turismo_rural_frontend/features/experiences/presentation/screens/experience_screen.dart';
+import 'package:turismo_rural_frontend/features/favorites/bloc/favorites_cubit.dart';
 import 'package:turismo_rural_frontend/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:turismo_rural_frontend/features/home/presentation/screens/home.dart';
 import 'package:turismo_rural_frontend/features/maps/presentation/screens/map_screen.dart';
@@ -80,14 +83,25 @@ class _MainScreenState extends State<MainScreen> {
           await navigatorReturn(context);
         }
       },
-      child: BlocListener<LoginBloc, LoginState>(
-        listener: (context, loginState) {
-          if (loginState is! ProfileState &&
-              context.read<NavigationCubit>().state.currentPage ==
-                  AppPage.favorites) {
-            context.read<NavigationCubit>().navigateTo(appPage: AppPage.home);
-          }
-        },
+      child: MultiBlocListener(
+        listeners: [
+          BlocListener<LoginBloc, LoginState>(
+            listener: (context, loginState) {
+              if (loginState is! ProfileState &&
+                  context.read<NavigationCubit>().state.currentPage ==
+                      AppPage.favorites) {
+                context
+                    .read<NavigationCubit>()
+                    .navigateTo(appPage: AppPage.home);
+              }
+            },
+          ),
+          BlocListener<LoginBloc, LoginState>(
+            listenWhen: (previous, current) =>
+                (previous is ProfileState) != (current is ProfileState),
+            listener: _onLoginChanged,
+          ),
+        ],
         child: BlocListener<NavigationCubit, NavigationState>(
           listenWhen: (previous, current) =>
               previous.currentPage != current.currentPage ||
@@ -131,6 +145,19 @@ class _MainScreenState extends State<MainScreen> {
         ),
       ),
     );
+  }
+
+  void _onLoginChanged(BuildContext context, LoginState loginState) {
+    final favoritesCubit = context.read<FavoritesCubit>();
+    final locationCubit = context.read<UserLocationCubit>();
+    final uid = firebase_auth.FirebaseAuth.instance.currentUser?.uid;
+    if (loginState is ProfileState && uid != null) {
+      favoritesCubit.load(uid);
+      locationCubit.load(uid);
+    } else {
+      favoritesCubit.clear();
+      locationCubit.clear();
+    }
   }
 
   void _onNavigationChanged(BuildContext context, NavigationState state) {
