@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
+import 'package:turismo_rural_frontend/core/services/location/user_location_cubit.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
 import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/empty_list.dart';
@@ -11,7 +12,7 @@ import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_event.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_state.dart';
 import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/experience_category_tabview.dart';
-import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/experience_widget.dart';
+import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/experience_list_item.dart';
 
 class ExperienceListScreen extends StatefulWidget {
   const ExperienceListScreen();
@@ -23,6 +24,12 @@ class ExperienceListScreen extends StatefulWidget {
 class _ExperienceListScreenState extends State<ExperienceListScreen> {
   final SearchController _searchController = SearchController();
   String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<UserLocationCubit>().refresh();
+  }
 
   @override
   void dispose() {
@@ -180,14 +187,12 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
       padding: const EdgeInsets.only(left: 8, bottom: 8),
       itemCount: experiences.length,
       itemBuilder: (BuildContext context, int index) {
-        return ExperienceWidget(
+        return ExperienceListItem(
           experience: experiences.elementAt(index),
-          onTap: () => {
-            context.read<NavigationCubit>().navigateTo(
-                  appPage: AppPage.experiences,
-                  item: experiences.elementAt(index),
-                ),
-          },
+          onTap: () => context.read<NavigationCubit>().navigateTo(
+                appPage: AppPage.experiences,
+                item: experiences.elementAt(index),
+              ),
         );
       },
     );
