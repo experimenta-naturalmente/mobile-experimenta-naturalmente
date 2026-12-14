@@ -51,13 +51,13 @@ class _MainScreenState extends State<MainScreen> {
         label: 'Home',
       ),
       const NavigationDestination(
-        selectedIcon: Icon(Icons.hotel_class),
-        icon: Icon(Icons.hotel_class_outlined),
+        selectedIcon: Icon(Icons.map),
+        icon: Icon(Icons.map_outlined),
         label: 'Experiências',
       ),
       const NavigationDestination(
-        selectedIcon: Icon(Icons.map),
-        icon: Icon(Icons.map_outlined),
+        selectedIcon: Icon(Icons.location_on),
+        icon: Icon(Icons.location_on_outlined),
         label: 'Mapa',
       ),
       if (isLoggedIn)
