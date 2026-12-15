@@ -56,7 +56,7 @@ class ExperienceAbout extends StatelessWidget {
               Visibility(
                 visible: experience.tags.isNotEmpty,
                 child: Text(
-                  "Tags:",
+                  "Características:",
                   style: Theme.of(context).textTheme.labelLarge,
                 ),
               ),
