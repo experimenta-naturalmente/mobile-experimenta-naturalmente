@@ -71,7 +71,7 @@ class RouteListScreen extends StatelessWidget {
         child: CachedNetworkImage(
           width: tileHeight * 0.7,
           height: tileHeight * 0.5,
-          imageUrl: route.experienceList.firstOrNull?.image ??
+          imageUrl: route.image ??
               'https://picsum.photos/200/300?random=${route.experienceList.firstOrNull?.hashCode ?? 0}?blur',
           fit: BoxFit.cover,
           placeholder: (context, url) => const Icon(
@@ -79,7 +79,7 @@ class RouteListScreen extends StatelessWidget {
             size: 48,
           ),
           errorWidget: (context, url, error) => Image.network(
-            route.experienceList.firstOrNull?.image ??
+            route.image ??
                 'https://picsum.photos/200/300?random=${route.experienceList.firstOrNull?.hashCode ?? 0}?blur',
             fit: BoxFit.cover,
             height: tileHeight * 0.5,

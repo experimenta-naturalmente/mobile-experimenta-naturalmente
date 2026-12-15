@@ -5,6 +5,7 @@ class TouristicRoute {
   final int routeId;
   final String name;
   final String description;
+  final String? coverImage;
   final List<RouteItem> experienceList;
 
   TouristicRoute({
@@ -12,7 +13,11 @@ class TouristicRoute {
     required this.name,
     required this.description,
     required this.experienceList,
+    this.coverImage,
   });
+
+  /// Capa cadastrada no painel; sem ela, a imagem da primeira parada.
+  String? get image => coverImage ?? experienceList.firstOrNull?.image;
 
   factory TouristicRoute.fromJson(Map<String, dynamic> json) {
     final experienceJsonList = json['experiences'] as List? ?? [];
@@ -21,10 +26,13 @@ class TouristicRoute {
         .map((json) => RouteItem.fromJson(json as Map<String, dynamic>))
         .toList();
 
+    final coverImage = json['coverImage'] as String?;
+
     return TouristicRoute(
       routeId: json['id'] as int,
       name: decodeUtf8(json['name'] as String),
       description: decodeUtf8(json['description'] as String),
+      coverImage: coverImage == null || coverImage.isEmpty ? null : coverImage,
       experienceList: experienceList,
     );
   }
@@ -33,6 +41,7 @@ class TouristicRoute {
         routeId,
         name,
         description,
+        coverImage,
         experienceList,
       ];
 }

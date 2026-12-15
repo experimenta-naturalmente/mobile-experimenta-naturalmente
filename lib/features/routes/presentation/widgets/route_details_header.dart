@@ -55,7 +55,7 @@ class RouteDetailsHeader extends StatelessWidget {
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12.0),
         child: CachedNetworkImage(
-          imageUrl: route.experienceList.firstOrNull?.image ??
+          imageUrl: route.image ??
               'https://picsum.photos/200/300?random=${route.experienceList.firstOrNull?.hashCode ?? 0}?blur',
           fit: BoxFit.cover,
           placeholder: (context, url) => const Icon(
@@ -63,7 +63,7 @@ class RouteDetailsHeader extends StatelessWidget {
             size: 48,
           ),
           errorWidget: (context, url, error) => Image.network(
-            route.experienceList.firstOrNull?.image ??
+            route.image ??
                 'https://picsum.photos/200/300?random=${route.experienceList.firstOrNull?.hashCode ?? 0}?blur',
             fit: BoxFit.cover,
           ),

@@ -73,7 +73,7 @@ class _RouteCard extends StatelessWidget {
         child: Row(
           children: [
             NetworkThumbnail(
-              url: stops.firstOrNull?.image,
+              url: route.image,
               width: 76,
               height: 76,
               borderRadius: BorderRadius.circular(10),
