@@ -10,97 +10,96 @@ class EventDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      child: Container(
-        margin: const EdgeInsets.only(top: 16),
-        alignment: AlignmentDirectional.bottomStart,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    child: const Icon(Icons.access_time),
-                  ),
-                  Text(
-                    "Horários do Evento",
-                    style: Theme.of(context).textTheme.titleLarge,
-                  ),
-                ],
+              Container(
+                margin: const EdgeInsets.only(right: 6),
+                child: const Icon(Icons.access_time),
               ),
-              const SizedBox(height: 8),
               Text(
-                "Início: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventStart))}",
-                style: Theme.of(context).textTheme.titleMedium,
+                "Horários do Evento",
+                style: Theme.of(context).textTheme.titleLarge,
               ),
-              const SizedBox(height: 8),
-              Text(
-                "Fim: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventEnd))}",
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.only(right: 6),
-                    child: const Icon(Icons.access_time_outlined),
-                  ),
-                  Text(
-                    "Detalhes",
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Text(
-                event.details,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: 10,
-                      top: 45,
-                      right: 45,
-                    ),
-                    child: Icon(
-                      FontAwesome.instagram,
-                      size: 40,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: 10,
-                      top: 45,
-                      right: 10,
-                    ),
-                    child: Icon(
-                      FontAwesome.facebook,
-                      size: 40,
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.only(
-                      left: 45,
-                      top: 45,
-                      right: 10,
-                    ),
-                    child: Icon(
-                      FontAwesome.whatsapp,
-                      size: 40,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
             ],
           ),
-        ),
+          const SizedBox(height: 8),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Início: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventStart))}",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    "Fim: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventEnd))}",
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(right: 6),
+                        child: const Icon(Icons.access_time_outlined),
+                      ),
+                      Text(
+                        "Detalhes",
+                        style: Theme.of(context).textTheme.titleMedium,
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    event.details,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Padding(
+                padding: EdgeInsets.only(
+                  left: 10,
+                  right: 45,
+                ),
+                child: Icon(
+                  FontAwesome.instagram,
+                  size: 40,
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: 10,
+                  right: 10,
+                ),
+                child: Icon(
+                  FontAwesome.facebook,
+                  size: 40,
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  left: 45,
+                  right: 10,
+                ),
+                child: Icon(
+                  FontAwesome.whatsapp,
+                  size: 40,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
