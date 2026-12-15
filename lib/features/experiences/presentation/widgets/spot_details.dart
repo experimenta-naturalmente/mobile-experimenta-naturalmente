@@ -1,37 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:fluttericon/font_awesome_icons.dart';
 import 'package:turismo_rural_frontend/core/data/models/spot.dart';
+import 'package:turismo_rural_frontend/core/utils/opening_hours_format.dart';
 
 class SpotDetails extends StatelessWidget {
   final Spot spot;
-
-  String _weekdayName(String openingHour) {
-    switch (openingHour) {
-      case 'monday':
-        return 'Segunda-feira';
-      case 'tuesday':
-        return 'Terça-feira';
-      case 'wednesday':
-        return 'Quarta-feira';
-      case 'thursday':
-        return 'Quinta-feira';
-      case 'friday':
-        return 'Sexta-feira';
-      case 'saturday':
-        return 'Sábado';
-      case 'sunday':
-        return 'Domingo';
-      case 'holiday':
-        return 'Feriados';
-      default:
-        return '';
-    }
-  }
 
   const SpotDetails({super.key, required this.spot});
 
   @override
   Widget build(BuildContext context) {
+    final hourLabels = groupedOpeningHoursLabels(spot.openingHours);
+
     return Container(
       margin: const EdgeInsets.only(top: 16),
       alignment: AlignmentDirectional.bottomStart,
@@ -57,9 +37,9 @@ class SpotDetails extends StatelessWidget {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  for (final openingHour in spot.openingHours)
+                  for (final label in hourLabels)
                     Text(
-                      "${_weekdayName(openingHour.dayOfWeek)}: ${openingHour.openingHour} - ${openingHour.closingHour}",
+                      label,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
                   const Padding(

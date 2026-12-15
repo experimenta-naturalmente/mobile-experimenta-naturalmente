@@ -28,6 +28,44 @@ void main() {
     expect(todayOpeningHoursLabel([], saturday), isNull);
   });
 
+  test('agrupa dias consecutivos com o mesmo horário', () {
+    final week = [
+      for (final day in [
+        'monday',
+        'tuesday',
+        'wednesday',
+        'thursday',
+        'friday',
+        'saturday',
+        'sunday',
+      ])
+        OpeningHours(dayOfWeek: day, openingHour: '08:00', closingHour: '19:00'),
+    ];
+    expect(
+      groupedOpeningHoursLabels(week),
+      ['Segunda a Domingo: 08:00 - 19:00'],
+    );
+  });
+
+  test('mantém dias com horários diferentes em linhas separadas', () {
+    final mixed = [
+      OpeningHours(dayOfWeek: 'monday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(dayOfWeek: 'tuesday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(dayOfWeek: 'wednesday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(dayOfWeek: 'thursday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(dayOfWeek: 'friday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(dayOfWeek: 'saturday', openingHour: '09:00', closingHour: '12:00'),
+      OpeningHours(dayOfWeek: 'sunday', openingHour: '09:00', closingHour: '12:00'),
+    ];
+    expect(
+      groupedOpeningHoursLabels(mixed),
+      [
+        'Segunda a Sexta: 08:00 - 18:00',
+        'Sábado a Domingo: 09:00 - 12:00',
+      ],
+    );
+  });
+
   test('distância entre coordenadas', () {
     const centro = Coordinates(-29.4481, -50.5836);
     const cerritoDoOuro = Coordinates(-29.4800, -50.5500);
