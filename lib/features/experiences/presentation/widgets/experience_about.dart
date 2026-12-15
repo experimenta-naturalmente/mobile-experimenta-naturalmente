@@ -10,6 +10,7 @@ class ExperienceAbout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final experience = this.experience;
     final hoursLabel = experience is Spot
         ? todayOpeningHoursLabel(experience.openingHours, DateTime.now())
         : null;
