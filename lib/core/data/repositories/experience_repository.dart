@@ -2,20 +2,28 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:turismo_rural_frontend/core/data/interfaces/i_experience_repository.dart';
-import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/core/data/models/event.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
 import 'package:turismo_rural_frontend/core/data/models/spot.dart';
+import 'package:turismo_rural_frontend/core/utils/http_error.dart';
 import 'package:turismo_rural_frontend/features/signup/data/experience_registration.dart';
 
 class ExperienceRepository implements IExperienceRepository {
   Uri apiUri;
 
   ExperienceRepository({required this.apiUri});
+
+  // Upload e cadastro exigem o ID token do Firebase quando REQUIRE_AUTH=true.
+  Future<Map<String, String>> _authHeaders() async {
+    final token =
+        await firebase_auth.FirebaseAuth.instance.currentUser?.getIdToken();
+    return token == null ? {} : {'Authorization': 'Bearer $token'};
+  }
 
   @override
   Future<Set<Experience>> fetchExperiencesFromCategory(
@@ -187,6 +195,7 @@ class ExperienceRepository implements IExperienceRepository {
           : apiUri.replace(path: 'spot'),
       headers: <String, String>{
         'Content-Type': 'application/json; charset=UTF-8',
+        ...await _authHeaders(),
       },
       body: requestBody,
     );
@@ -213,6 +222,7 @@ class ExperienceRepository implements IExperienceRepository {
     final response = await Dio().post(
       apiUri.replace(path: 'upload').toString(),
       data: formData,
+      options: Options(headers: await _authHeaders()),
       onSendProgress: (sent, total) {
         if (total > 0) {
           onProgress(((sent / total) * 100).round());
