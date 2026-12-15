@@ -142,7 +142,7 @@ class MainApp extends StatelessWidget {
             supportedLocales: const [
               Locale('pt', 'BR'),
             ],
-            title: 'São Chico Turismo',
+            title: 'Experimenta São Chico',
             theme: _appThemes.lightTheme,
             home: MainScreen(),
           ),
