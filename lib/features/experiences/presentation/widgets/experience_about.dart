@@ -65,10 +65,13 @@ class ExperienceAbout extends StatelessWidget {
                 spacing: 6,
                 children: experience.tags.map((tag) {
                   return Chip(
-                    backgroundColor: Colors.green.shade50,
+                    backgroundColor: const Color(0xFF5B6842),
+                    side: BorderSide.none,
                     label: Text(
                       tag.name,
-                      style: Theme.of(context).textTheme.labelLarge,
+                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                            color: Colors.white,
+                          ),
                     ),
                   );
                 }).toList(),
