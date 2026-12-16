@@ -72,10 +72,10 @@ class _TopCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size.width * 1.1;
+    final size = MediaQuery.of(context).size.width * 1.64;
     return Positioned(
-      top: -size * 0.72,
-      left: -size * 0.3,
+      top: -size * 0.76,
+      left: -size * 0.39,
       child: Container(
         width: size,
         height: size,
