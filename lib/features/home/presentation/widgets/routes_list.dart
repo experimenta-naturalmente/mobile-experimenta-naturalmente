@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
@@ -41,8 +42,7 @@ class RoutesList extends StatelessWidget {
               mainAxisSpacing: _cardSpacing,
               crossAxisSpacing: _cardSpacing,
             ),
-            itemBuilder: (context, index) =>
-                _RouteCard(route: routes[index]),
+            itemBuilder: (context, index) => _RouteCard(route: routes[index]),
           ),
         ),
       ],
@@ -61,7 +61,8 @@ class _RouteCard extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final stops = route.experienceList;
     final stopNames = stops.map((stop) => stop.title).join(', ');
-    final stopsLabel = stops.length == 1 ? '1 parada' : '${stops.length} paradas';
+    final stopsLabel =
+        stops.length == 1 ? '1 parada' : '${stops.length} paradas';
 
     return GestureDetector(
       onTap: () => context
@@ -86,8 +87,10 @@ class _RouteCard extends StatelessWidget {
                 children: [
                   Text(
                     route.name,
-                    style: textTheme.titleSmall
-                        ?.copyWith(fontWeight: FontWeight.w600),
+                    style: GoogleFonts.josefinSans(
+                      textStyle: textTheme.titleMedium,
+                      fontWeight: FontWeight.w600,
+                    ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),

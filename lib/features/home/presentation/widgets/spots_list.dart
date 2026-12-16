@@ -31,7 +31,8 @@ class SpotsList extends StatelessWidget {
           _buildCategoryGroup(
             pluralCategoryName(category),
             state.featuredSpots
-                .where((spot) => spot.category.categoryId == category.categoryId)
+                .where(
+                    (spot) => spot.category.categoryId == category.categoryId)
                 .toList(),
           ),
       ],

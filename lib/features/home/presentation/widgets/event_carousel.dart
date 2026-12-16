@@ -78,7 +78,7 @@ class _EventCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: Theme.of(context).colorScheme.onSurface,
+                  color: homeCardBorderColor,
                   width: 1.5,
                 ),
               ),

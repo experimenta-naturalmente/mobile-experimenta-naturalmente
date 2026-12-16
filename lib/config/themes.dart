@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+const kBrandGreen = Color(0xFF006B56);
+
 class AppTheme {
   final searchBarTheme = SearchBarThemeData(
     shadowColor: WidgetStateProperty.all(Colors.transparent),

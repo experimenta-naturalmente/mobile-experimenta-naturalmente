@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
+const homeCardBorderColor = Color(0xFF35325B);
+const homeCardFillColor = Color(0xFFF5FFE8);
 
 class HomeSectionTitle extends StatelessWidget {
   final String title;
@@ -15,20 +19,19 @@ class HomeSectionTitle extends StatelessWidget {
         title,
         style: subtitle
             ? textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600)
-            : textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+            : GoogleFonts.josefinSans(
+                textStyle: textTheme.titleLarge,
+                fontWeight: FontWeight.w500,
+              ),
       ),
     );
   }
 }
 
 BoxDecoration homeCardDecoration(BuildContext context) {
-  final colorScheme = Theme.of(context).colorScheme;
   return BoxDecoration(
-    color: Color.alphaBlend(
-      colorScheme.primaryContainer.withOpacity(0.35),
-      colorScheme.surface,
-    ),
+    color: homeCardFillColor,
     borderRadius: BorderRadius.circular(14),
-    border: Border.all(color: colorScheme.onSurface.withOpacity(0.75)),
+    border: Border.all(color: homeCardBorderColor),
   );
 }

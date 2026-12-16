@@ -35,8 +35,10 @@ class HomeScreen extends StatelessWidget {
         return Stack(
           fit: StackFit.expand,
           children: [
+            const ColoredBox(color: Colors.white),
             const _TopCircle(),
-            const _BottomRightCircle(),
+            const _BottomLeftCircle(),
+            const _BackgroundLeaves(),
             RefreshIndicator(
               onRefresh: () async {
                 final bloc = context.read<HomeBloc>()..add(HomeLoadData());
@@ -63,6 +65,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
+const _circleColor = Color(0xFFDEF8B7);
+
 class _TopCircle extends StatelessWidget {
   const _TopCircle();
 
@@ -75,30 +79,59 @@ class _TopCircle extends StatelessWidget {
       child: Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.6),
+          color: _circleColor,
         ),
       ),
     );
   }
 }
 
-class _BottomRightCircle extends StatelessWidget {
-  const _BottomRightCircle();
+class _BottomLeftCircle extends StatelessWidget {
+  const _BottomLeftCircle();
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size.width * 1.15;
     return Positioned(
       bottom: -size * 0.52,
-      right: -size * 0.28,
+      left: -size * 0.28,
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Theme.of(context).colorScheme.primaryContainer.withOpacity(0.5),
+          color: _circleColor.withValues(alpha: 0.6),
+        ),
+      ),
+    );
+  }
+}
+
+class _BackgroundLeaves extends StatelessWidget {
+  const _BackgroundLeaves();
+
+  @override
+  Widget build(BuildContext context) {
+    final width = MediaQuery.of(context).size.width;
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: Stack(
+          children: [
+            Positioned(
+              top: 30,
+              right: 0,
+              width: width * 0.3,
+              child: Image.asset('assets/backgrounds/leaf_orange.png'),
+            ),
+            Positioned(
+              bottom: -70,
+              left: 0,
+              width: width * 0.85,
+              child: Image.asset('assets/backgrounds/leaf_brown.png'),
+            ),
+          ],
         ),
       ),
     );

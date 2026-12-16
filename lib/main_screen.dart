@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
+import 'package:turismo_rural_frontend/config/themes.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
 import 'package:turismo_rural_frontend/core/services/location/user_location_cubit.dart';
@@ -43,31 +44,26 @@ class _MainScreenState extends State<MainScreen> {
     ];
   }
 
-  List<NavigationDestination> _destinations(bool isLoggedIn) {
+  List<_BottomBarItem> _destinations(bool isLoggedIn) {
     return [
-      const NavigationDestination(
-        selectedIcon: Icon(Icons.home),
+      const _BottomBarItem(
         icon: Icon(Icons.home_outlined),
         label: 'Home',
       ),
-      const NavigationDestination(
-        selectedIcon: Icon(Icons.map),
-        icon: Icon(Icons.map_outlined),
+      const _BottomBarItem(
+        icon: ImageIcon(AssetImage('assets/icons/book.png')),
         label: 'Experiências',
       ),
-      const NavigationDestination(
-        selectedIcon: Icon(Icons.location_on),
-        icon: Icon(Icons.location_on_outlined),
+      const _BottomBarItem(
+        icon: Icon(Icons.map_outlined),
         label: 'Mapa',
       ),
       if (isLoggedIn)
-        const NavigationDestination(
-          selectedIcon: Icon(Icons.favorite),
+        const _BottomBarItem(
           icon: Icon(Icons.favorite_border),
           label: 'Favoritos',
         ),
-      const NavigationDestination(
-        selectedIcon: Icon(Icons.person),
+      const _BottomBarItem(
         icon: Icon(Icons.person_outline),
         label: 'Perfil',
       ),
@@ -116,25 +112,14 @@ class _MainScreenState extends State<MainScreen> {
                   return Scaffold(
                     appBar: _getAppBar(context, state.currentPage),
                     resizeToAvoidBottomInset: true,
-                    bottomNavigationBar: NavigationBar(
-                      labelTextStyle: WidgetStateProperty.resolveWith(
-                        (states) {
-                          final selected =
-                              states.contains(WidgetState.selected);
-                          return TextStyle(
-                            fontSize: 11,
-                            fontWeight:
-                                selected ? FontWeight.w600 : FontWeight.w500,
-                          );
-                        },
-                      ),
+                    bottomNavigationBar: _BottomBar(
                       onDestinationSelected: (int index) {
                         context
                             .read<NavigationCubit>()
                             .navigateTo(appPage: tabs[index]);
                       },
                       selectedIndex: getTabIndex(state.currentPage, tabs),
-                      destinations: _destinations(isLoggedIn),
+                      items: _destinations(isLoggedIn),
                     ),
                     body: _getPage(state),
                   );
@@ -310,5 +295,88 @@ class _MainScreenState extends State<MainScreen> {
       default:
         return '';
     }
+  }
+}
+
+class _BottomBarItem {
+  final Widget icon;
+  final String label;
+
+  const _BottomBarItem({required this.icon, required this.label});
+}
+
+class _BottomBar extends StatelessWidget {
+  final List<_BottomBarItem> items;
+  final int selectedIndex;
+  final ValueChanged<int> onDestinationSelected;
+
+  const _BottomBar({
+    required this.items,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+  });
+
+  static const _unselectedColor = Color(0xFF1D1B20);
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.white,
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: Row(
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: _buildItem(items[i],
+                      selected: i == selectedIndex, index: i),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildItem(
+    _BottomBarItem item, {
+    required bool selected,
+    required int index,
+  }) {
+    final color = selected ? kBrandGreen : _unselectedColor;
+    return InkWell(
+      onTap: () => onDestinationSelected(index),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          IconTheme(
+            data: IconThemeData(color: color, size: 24),
+            child: item.icon,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: color,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Container(
+            width: 26,
+            height: 3,
+            decoration: BoxDecoration(
+              color: selected ? kBrandGreen : Colors.transparent,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

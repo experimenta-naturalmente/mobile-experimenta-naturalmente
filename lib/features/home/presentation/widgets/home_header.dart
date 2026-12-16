@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
+import 'package:turismo_rural_frontend/config/themes.dart';
+import 'package:turismo_rural_frontend/core/utils/enums.dart';
 
 class HomeHeader extends StatelessWidget {
   const HomeHeader({
@@ -7,43 +11,30 @@ class HomeHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
-
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+        padding: const EdgeInsets.fromLTRB(28, 8, 16, 4),
         child: Row(
           children: [
-            Container(
-              padding: const EdgeInsets.all(2),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(color: colorScheme.primary, width: 2),
-              ),
-              child: CircleAvatar(
-                radius: 30.0,
-                backgroundColor: colorScheme.surface,
-                child: Image.asset('assets/logo/logo.png'),
-              ),
+            Image.asset(
+              'assets/logo/logo_experimenta.png',
+              height: 80,
+              fit: BoxFit.contain,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Turismo Rural',
-                    style: textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  Text(
-                    'São Francisco de Paula',
-                    style: textTheme.bodyLarge
-                        ?.copyWith(color: colorScheme.primary),
-                  ),
-                ],
+            const Spacer(),
+            Material(
+              color: kBrandGreen,
+              shape: const CircleBorder(),
+              child: InkWell(
+                customBorder: const CircleBorder(),
+                onTap: () => context
+                    .read<NavigationCubit>()
+                    .navigateTo(appPage: AppPage.login),
+                child: const Padding(
+                  padding: EdgeInsets.all(9),
+                  child: Icon(Icons.settings, color: Colors.white, size: 24),
+                ),
               ),
             ),
           ],
