@@ -13,6 +13,8 @@ class ExperienceCategoryTabView extends StatelessWidget {
     required this.onCategorySelected,
   });
 
+  static const _accentColor = Color(0xFF006B56);
+
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
@@ -23,19 +25,27 @@ class ExperienceCategoryTabView extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         child: Row(
           children: [
-            ...tabs.map(
-              (category) => Padding(
+            ...tabs.map((category) {
+              final isSelected = category == selectedCategory;
+              return Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: ChoiceChip(
                   padding: const EdgeInsets.all(8.0),
                   label: Text(category.name),
-                  selected: category == selectedCategory,
+                  labelStyle: TextStyle(
+                    color: isSelected ? Colors.white : Colors.black,
+                  ),
+                  selected: isSelected,
+                  backgroundColor: Colors.white,
+                  selectedColor: _accentColor,
+                  side: const BorderSide(color: _accentColor),
+                  shape: const StadiumBorder(),
                   onSelected: (selected) {
                     onCategorySelected(category);
                   },
                 ),
-              ),
-            ),
+              );
+            }),
             // Espaço extra para o último item não ficar colado/cortado na borda
             const SizedBox(width: 16),
           ],

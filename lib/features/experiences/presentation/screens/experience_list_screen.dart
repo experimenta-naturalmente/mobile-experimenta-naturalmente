@@ -5,7 +5,7 @@ import 'package:turismo_rural_frontend/core/data/models/experience.dart';
 import 'package:turismo_rural_frontend/core/data/models/experience_category.dart';
 import 'package:turismo_rural_frontend/core/services/location/user_location_cubit.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
-import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
+import 'package:turismo_rural_frontend/core/widgets/backgrounds/experience_background.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/empty_list.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc.dart';
@@ -69,63 +69,62 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      bottom: false,
-      child: BlocBuilder<ExperienceBloc, ExperienceState>(
-        builder: (BuildContext context, ExperienceState state) {
-          if (state is ExperienceInitialState) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (!context.mounted) return;
-              context.read<ExperienceBloc>().add(LoadExperienceCategories());
-            });
-            return const LoadingIndicator();
-          }
-          if (state is ExperienceCategoriesLoadingState) {
-            return const LoadingIndicator();
-          }
-          if (state is ExperienceListLoadingState) {
-            return Stack(
-              children: [
-                DoubleCircle(),
-                Column(
-                  children: [
-                    _buildExperienceListHeader(
-                      state.categories,
-                      state.selectedCategory,
-                      context,
-                    ),
-                    const LoadingIndicator(),
-                  ],
+    return Stack(
+      children: [
+        const Positioned.fill(child: ExperienceBackground()),
+        SafeArea(
+          bottom: false,
+          child: _buildContent(),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildContent() {
+    return BlocBuilder<ExperienceBloc, ExperienceState>(
+      builder: (BuildContext context, ExperienceState state) {
+        if (state is ExperienceInitialState) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!context.mounted) return;
+            context.read<ExperienceBloc>().add(LoadExperienceCategories());
+          });
+          return const LoadingIndicator();
+        }
+        if (state is ExperienceCategoriesLoadingState) {
+          return const LoadingIndicator();
+        }
+        if (state is ExperienceListLoadingState) {
+          return Column(
+            children: [
+              _buildExperienceListHeader(
+                state.categories,
+                state.selectedCategory,
+                context,
+              ),
+              const LoadingIndicator(),
+            ],
+          );
+        }
+        if (state is ExperienceListLoadSuccessState) {
+          final filteredExperiences = _filterExperiences(state.experiences);
+          return Column(
+            children: [
+              _buildExperienceListHeader(
+                state.categories,
+                state.selectedCategory,
+                context,
+              ),
+              Expanded(
+                child: _buildExperiencesList(
+                  filteredExperiences,
+                  state.selectedCategory,
                 ),
-              ],
-            );
-          }
-          if (state is ExperienceListLoadSuccessState) {
-            final filteredExperiences = _filterExperiences(state.experiences);
-            return Stack(
-              children: [
-                DoubleCircle(),
-                Column(
-                  children: [
-                    _buildExperienceListHeader(
-                      state.categories,
-                      state.selectedCategory,
-                      context,
-                    ),
-                    Expanded(
-                      child: _buildExperiencesList(
-                        filteredExperiences,
-                        state.selectedCategory,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            );
-          }
-          return Container();
-        },
-      ),
+              ),
+            ],
+          );
+        }
+        return Container();
+      },
     );
   }
 
@@ -141,6 +140,8 @@ class _ExperienceListScreenState extends State<ExperienceListScreen> {
           SearchBar(
             controller: _searchController,
             onChanged: _onSearchChanged,
+            backgroundColor: WidgetStateProperty.all(const Color(0xFFF5FFE8)),
+            elevation: WidgetStateProperty.all(0),
             leading: const Icon(Icons.search),
             hintText: 'O que você deseja buscar?',
             trailing: [
