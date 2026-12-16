@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:turismo_rural_frontend/config/navigation_cubit.dart';
 import 'package:turismo_rural_frontend/core/data/models/touristic_route.dart';
 import 'package:turismo_rural_frontend/core/utils/enums.dart';
@@ -87,10 +86,8 @@ class _RouteCard extends StatelessWidget {
                 children: [
                   Text(
                     route.name,
-                    style: GoogleFonts.josefinSans(
-                      textStyle: textTheme.titleMedium,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.w600),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
