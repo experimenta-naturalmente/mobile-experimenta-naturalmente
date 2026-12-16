@@ -93,10 +93,10 @@ class _BottomLeftCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size.width * 1.15;
+    final size = MediaQuery.of(context).size.width * 1.29;
     return Positioned(
-      bottom: -size * 0.52,
-      left: -size * 0.28,
+      bottom: -size * 0.75,
+      left: -size * 0.59,
       child: Container(
         width: size,
         height: size,
@@ -126,9 +126,9 @@ class _BackgroundLeaves extends StatelessWidget {
               child: Image.asset('assets/backgrounds/leaf_orange.png'),
             ),
             Positioned(
-              bottom: -70,
-              left: 0,
-              width: width * 0.85,
+              bottom: -width * 0.234,
+              left: width * 0.11,
+              width: width * 0.906,
               child: Image.asset('assets/backgrounds/leaf_brown.png'),
             ),
           ],
