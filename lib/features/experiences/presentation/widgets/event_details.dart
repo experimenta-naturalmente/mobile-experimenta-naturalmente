@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:fluttericon/font_awesome_icons.dart';
 import 'package:intl/intl.dart';
 import 'package:turismo_rural_frontend/core/data/models/event.dart';
+import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/details_section.dart';
 
 class EventDetails extends StatelessWidget {
   final Event event;
@@ -10,97 +10,48 @@ class EventDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(right: 6),
-                child: const Icon(Icons.access_time),
-              ),
-              Text(
-                "Horários do Evento",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ],
+    final bodyStyle = detailsBodyStyle(context);
+    final dateFormat = DateFormat('dd/MM/yyyy HH:mm');
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+          child: DetailsSectionTitle(
+            icon: Icons.history,
+            title: 'Horários do Evento',
           ),
-          const SizedBox(height: 8),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    "Início: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventStart))}",
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    "Fim: ${DateFormat('dd/MM/yyyy HH:mm').format(DateTime.parse(event.eventEnd))}",
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(right: 6),
-                        child: const Icon(Icons.access_time_outlined),
-                      ),
-                      Text(
-                        "Detalhes",
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    event.details,
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                ],
-              ),
+        ),
+        const SizedBox(height: 20),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  "Início: ${dateFormat.format(DateTime.parse(event.eventStart))}",
+                  style: bodyStyle,
+                ),
+                Text(
+                  "Fim: ${dateFormat.format(DateTime.parse(event.eventEnd))}",
+                  style: bodyStyle,
+                ),
+                const SizedBox(height: 20),
+                const DetailsSectionTitle(
+                  icon: Icons.info_outline,
+                  title: 'Detalhes',
+                ),
+                const SizedBox(height: 8),
+                Text(event.details, style: bodyStyle),
+              ],
             ),
           ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 10,
-                  right: 45,
-                ),
-                child: Icon(
-                  FontAwesome.instagram,
-                  size: 40,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 10,
-                  right: 10,
-                ),
-                child: Icon(
-                  FontAwesome.facebook,
-                  size: 40,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 45,
-                  right: 10,
-                ),
-                child: Icon(
-                  FontAwesome.whatsapp,
-                  size: 40,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+        const ExperienceSocialLinks(),
+        const SizedBox(height: 60),
+      ],
     );
   }
 }

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:turismo_rural_frontend/core/widgets/backgrounds/double_circle.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_bloc.dart';
 import 'package:turismo_rural_frontend/features/auth/bloc/login_state.dart';
 import 'package:turismo_rural_frontend/features/experiences/bloc/experience_bloc.dart';
@@ -15,80 +14,70 @@ class ExperienceDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
-    return Stack(
-      children: [
-        OverflowBox(child: DoubleCircle()),
-        BlocBuilder<ExperienceBloc, ExperienceState>(
-          builder: (context, state) {
-            if (state is ExperienceDetailsLoadingState) {
-              return const Center(
-                child: CircularProgressIndicator(),
-              );
-            }
-            final experience =
-                (state as ExperienceDetailsLoadedState).experience;
-            final isLoggedIn =
-                context.watch<LoginBloc>().state is ProfileState;
-            final isFavorite = context.select<FavoritesCubit, bool>(
-              (cubit) => cubit.state.contains(experience.id),
+    return ColoredBox(
+      color: Colors.white,
+      child: BlocBuilder<ExperienceBloc, ExperienceState>(
+        builder: (context, state) {
+          if (state is ExperienceDetailsLoadingState) {
+            return const Center(
+              child: CircularProgressIndicator(),
             );
-            return Column(
-              children: [
-                Container(
-                  margin:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  alignment: AlignmentDirectional.bottomStart,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          experience.name,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineSmall!
-                              .copyWith(
-                                fontSize: getFontSize(
-                                  context,
-                                  experience.name,
+          }
+          final experience = (state as ExperienceDetailsLoadedState).experience;
+          final isLoggedIn = context.watch<LoginBloc>().state is ProfileState;
+          final isFavorite = context.select<FavoritesCubit, bool>(
+            (cubit) => cubit.state.contains(experience.id),
+          );
+          return Column(
+            children: [
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                alignment: AlignmentDirectional.bottomStart,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        experience.name,
+                        style:
+                            Theme.of(context).textTheme.headlineSmall!.copyWith(
+                                  fontSize: getFontSize(
+                                    context,
+                                    experience.name,
+                                  ),
                                 ),
-                              ),
+                      ),
+                    ),
+                    if (isLoggedIn)
+                      IconButton(
+                        onPressed: () => context
+                            .read<FavoritesCubit>()
+                            .toggle(experience.id),
+                        tooltip:
+                            isFavorite ? 'Remover dos favoritos' : 'Favoritar',
+                        icon: Icon(
+                          isFavorite ? Icons.favorite : Icons.favorite_border,
+                          color: isFavorite ? Colors.red : null,
                         ),
                       ),
-                      if (isLoggedIn)
-                        IconButton(
-                          onPressed: () => context
-                              .read<FavoritesCubit>()
-                              .toggle(experience.id),
-                          tooltip: isFavorite
-                              ? 'Remover dos favoritos'
-                              : 'Favoritar',
-                          icon: Icon(
-                            isFavorite
-                                ? Icons.favorite
-                                : Icons.favorite_border,
-                            color: isFavorite ? Colors.red : null,
-                          ),
-                        ),
-                    ],
-                  ),
+                  ],
                 ),
-                SizedBox(
-                  height: screenHeight * 0.3,
-                  width: double.infinity,
-                  child: ExperienceCarouselSlider(
-                    experience: experience,
-                  ),
+              ),
+              SizedBox(
+                height: screenHeight * 0.3,
+                width: double.infinity,
+                child: ExperienceCarouselSlider(
+                  experience: experience,
                 ),
-                Expanded(
-                  child: ExperienceTabBar(
-                    experience: experience,
-                  ),
+              ),
+              Expanded(
+                child: ExperienceTabBar(
+                  experience: experience,
                 ),
-              ],
-            );
-          },
-        ),
-      ],
+              ),
+            ],
+          );
+        },
+      ),
     );
   }
 

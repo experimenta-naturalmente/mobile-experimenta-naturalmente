@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:fluttericon/font_awesome_icons.dart';
 import 'package:turismo_rural_frontend/core/data/models/spot.dart';
 import 'package:turismo_rural_frontend/core/utils/opening_hours_format.dart';
+import 'package:turismo_rural_frontend/features/experiences/presentation/widgets/details_section.dart';
 
 class SpotDetails extends StatelessWidget {
   final Spot spot;
@@ -10,77 +10,37 @@ class SpotDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hourLabels = groupedOpeningHoursLabels(spot.openingHours);
+    final hourLabels = dailyOpeningHoursLabels(spot.openingHours);
+    final bodyStyle = detailsBodyStyle(context);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(right: 6),
-                child: const Icon(Icons.access_time_outlined),
-              ),
-              Text(
-                "Horário de atendimento",
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
-            ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Padding(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 0),
+          child: DetailsSectionTitle(
+            icon: Icons.history,
+            title: 'Horário de Atendimento',
           ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final label in hourLabels)
-                    Text(
-                      label,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                ],
-              ),
+        ),
+        const SizedBox(height: 20),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 28),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (hourLabels.isEmpty)
+                  Text('Horário não informado', style: bodyStyle)
+                else
+                  for (final label in hourLabels) Text(label, style: bodyStyle),
+              ],
             ),
           ),
-          const Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 10,
-                  right: 45,
-                ),
-                child: Icon(
-                  FontAwesome.instagram,
-                  size: 40,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 10,
-                  right: 10,
-                ),
-                child: Icon(
-                  FontAwesome.facebook,
-                  size: 40,
-                ),
-              ),
-              Padding(
-                padding: EdgeInsets.only(
-                  left: 45,
-                  right: 10,
-                ),
-                child: Icon(
-                  FontAwesome.whatsapp,
-                  size: 40,
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
+        ),
+        const ExperienceSocialLinks(),
+        const SizedBox(height: 60),
+      ],
     );
   }
 }

@@ -92,8 +92,7 @@ List<String> groupedOpeningHoursLabels(List<OpeningHours> openingHours) {
   var start = 0;
   while (start < orderedDays.length) {
     final startDay = orderedDays[start];
-    final startSignature =
-        byDay[startDay]!.map(_rangeLabel).join(' e ');
+    final startSignature = byDay[startDay]!.map(_rangeLabel).join(' e ');
     var end = start;
 
     while (end + 1 < orderedDays.length) {
@@ -126,6 +125,49 @@ List<String> groupedOpeningHoursLabels(List<OpeningHours> openingHours) {
   }
 
   return labels;
+}
+
+/// Ex.: "08:00" -> "8h", "08:30" -> "8h30".
+String _shortHour(String hour) {
+  final parts = hour.trim().split(':');
+  final hours = int.tryParse(parts.first);
+  if (hours == null) {
+    return hour.trim();
+  }
+  final minutes = parts.length > 1 ? parts[1] : '00';
+  return minutes == '00' ? '${hours}h' : '${hours}h$minutes';
+}
+
+/// Uma linha por dia da semana, ex.: "Segunda - 8h às 20h".
+/// Dias sem horário aparecem como "Fechado".
+/// Retorna lista vazia quando a experiência não tem horários cadastrados.
+List<String> dailyOpeningHoursLabels(List<OpeningHours> openingHours) {
+  if (openingHours.isEmpty) {
+    return const [];
+  }
+
+  String label(String dayKey, String dayName) {
+    final ranges = openingHours
+        .where((o) => o.dayOfWeek.toLowerCase() == dayKey)
+        .toList()
+      ..sort((a, b) => a.openingHour.compareTo(b.openingHour));
+    final hours = ranges.isEmpty
+        ? 'Fechado'
+        : ranges
+            .map(
+              (o) =>
+                  '${_shortHour(o.openingHour)} às ${_shortHour(o.closingHour)}',
+            )
+            .join(' e ');
+    return '$dayName - $hours';
+  }
+
+  return [
+    for (var i = 0; i < _weekdayKeys.length; i++)
+      label(_weekdayKeys[i], _weekdayShortLabels[i]),
+    if (openingHours.any((o) => o.dayOfWeek.toLowerCase() == 'holiday'))
+      label('holiday', 'Feriados'),
+  ];
 }
 
 /// Ex.: "Hoje - sábado - aberto das 9:00 às 12:00" ou "Não abre hoje".

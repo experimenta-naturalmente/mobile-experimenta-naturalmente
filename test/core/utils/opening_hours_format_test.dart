@@ -8,9 +8,12 @@ void main() {
   final sunday = DateTime(2026, 12, 13);
 
   final hours = [
-    OpeningHours(dayOfWeek: 'saturday', openingHour: '14:00', closingHour: '18:00'),
-    OpeningHours(dayOfWeek: 'saturday', openingHour: '09:00', closingHour: '12:00'),
-    OpeningHours(dayOfWeek: 'monday', openingHour: '08:00', closingHour: '22:00'),
+    OpeningHours(
+        dayOfWeek: 'saturday', openingHour: '14:00', closingHour: '18:00'),
+    OpeningHours(
+        dayOfWeek: 'saturday', openingHour: '09:00', closingHour: '12:00'),
+    OpeningHours(
+        dayOfWeek: 'monday', openingHour: '08:00', closingHour: '22:00'),
   ];
 
   test('mostra os horários de hoje ordenados', () {
@@ -39,7 +42,8 @@ void main() {
         'saturday',
         'sunday',
       ])
-        OpeningHours(dayOfWeek: day, openingHour: '08:00', closingHour: '19:00'),
+        OpeningHours(
+            dayOfWeek: day, openingHour: '08:00', closingHour: '19:00'),
     ];
     expect(
       groupedOpeningHoursLabels(week),
@@ -49,13 +53,20 @@ void main() {
 
   test('mantém dias com horários diferentes em linhas separadas', () {
     final mixed = [
-      OpeningHours(dayOfWeek: 'monday', openingHour: '08:00', closingHour: '18:00'),
-      OpeningHours(dayOfWeek: 'tuesday', openingHour: '08:00', closingHour: '18:00'),
-      OpeningHours(dayOfWeek: 'wednesday', openingHour: '08:00', closingHour: '18:00'),
-      OpeningHours(dayOfWeek: 'thursday', openingHour: '08:00', closingHour: '18:00'),
-      OpeningHours(dayOfWeek: 'friday', openingHour: '08:00', closingHour: '18:00'),
-      OpeningHours(dayOfWeek: 'saturday', openingHour: '09:00', closingHour: '12:00'),
-      OpeningHours(dayOfWeek: 'sunday', openingHour: '09:00', closingHour: '12:00'),
+      OpeningHours(
+          dayOfWeek: 'monday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(
+          dayOfWeek: 'tuesday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(
+          dayOfWeek: 'wednesday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(
+          dayOfWeek: 'thursday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(
+          dayOfWeek: 'friday', openingHour: '08:00', closingHour: '18:00'),
+      OpeningHours(
+          dayOfWeek: 'saturday', openingHour: '09:00', closingHour: '12:00'),
+      OpeningHours(
+          dayOfWeek: 'sunday', openingHour: '09:00', closingHour: '12:00'),
     ];
     expect(
       groupedOpeningHoursLabels(mixed),
@@ -64,6 +75,30 @@ void main() {
         'Sábado a Domingo: 09:00 - 12:00',
       ],
     );
+  });
+
+  test('lista um dia por linha com horário curto', () {
+    expect(dailyOpeningHoursLabels(hours), [
+      'Segunda - 8h às 22h',
+      'Terça - Fechado',
+      'Quarta - Fechado',
+      'Quinta - Fechado',
+      'Sexta - Fechado',
+      'Sábado - 9h às 12h e 14h às 18h',
+      'Domingo - Fechado',
+    ]);
+  });
+
+  test('mantém os minutos quando não são exatos', () {
+    final halfHour = [
+      OpeningHours(
+          dayOfWeek: 'friday', openingHour: '08:30', closingHour: '17:45'),
+    ];
+    expect(dailyOpeningHoursLabels(halfHour)[4], 'Sexta - 8h30 às 17h45');
+  });
+
+  test('sem horários cadastrados não lista dias', () {
+    expect(dailyOpeningHoursLabels([]), isEmpty);
   });
 
   test('distância entre coordenadas', () {
