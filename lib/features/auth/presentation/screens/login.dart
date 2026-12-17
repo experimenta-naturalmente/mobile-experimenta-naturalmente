@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/error_handler.dart';
 import 'package:turismo_rural_frontend/core/widgets/shared/loading_indicator.dart';
@@ -106,9 +107,32 @@ class LoginScreen extends StatelessWidget {
     );
   }
 
-  static const Color _olive = Color(0xFF5B6842);
-  static const Color _mintFill = Color(0xFFD8EDC4);
-  static const Color _circle = Color(0xFFD4E8B8);
+  static const Color _olive = Color(0xFF55613A);
+  static const Color _fieldFill = Color(0xFFE7FCC9);
+  static const Color _fieldBorder = Color(0xFFA7D47C);
+  static const Color _circleLight = Color(0xFFE6F7C8);
+  static const Color _circleDark = Color(0xFFA3C979);
+
+  // Reference prototype is 393x852.
+  static const double _designWidth = 393;
+  static const double _designHeight = 852;
+
+  TextStyle _josefin({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color color = _olive,
+    double? height,
+    TextDecoration? decoration,
+  }) {
+    return GoogleFonts.josefinSans(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+      height: height,
+      decoration: decoration,
+      decorationColor: color,
+    );
+  }
 
   Widget _buildLoginPage(
     BuildContext context,
@@ -116,77 +140,97 @@ class LoginScreen extends StatelessWidget {
     TextEditingController passwordController,
     bool obscuredPassword,
   ) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final circleSize = screenWidth * 1.15;
+    final size = MediaQuery.of(context).size;
+    final sx = size.width / _designWidth;
+    final sy = size.height / _designHeight;
+    final circleRadius = 340 * sx;
 
     return Stack(
       children: [
         Positioned(
-          top: -circleSize * 0.72,
-          right: -circleSize * 0.42,
-          child: Container(
-            width: circleSize,
-            height: circleSize,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: _circle.withOpacity(0.75),
-            ),
+          top: 0,
+          right: 0,
+          width: 331 * sx,
+          height: size.height,
+          child: Image.asset(
+            'assets/images/araucaria.png',
+            fit: BoxFit.fill,
           ),
         ),
         Positioned(
-          bottom: -circleSize * 0.72,
-          left: -circleSize * 0.42,
+          left: -40 * sx - circleRadius,
+          bottom: -(128 * sx + circleRadius),
           child: Container(
-            width: circleSize,
-            height: circleSize,
-            decoration: BoxDecoration(
+            width: circleRadius * 2,
+            height: circleRadius * 2,
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              color: _circle.withOpacity(0.75),
+              gradient: LinearGradient(
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+                stops: [0.15, 0.55],
+                colors: [_circleLight, _circleDark],
+              ),
             ),
           ),
         ),
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.1,
-          ),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _welcomeText(context),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 28, bottom: 16),
-                    child: _discoverConnectShareText(context),
+        SafeArea(
+          child: SingleChildScrollView(
+            padding: EdgeInsets.symmetric(horizontal: 32 * sx),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: 56 * sy,
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: Navigator.of(context).canPop()
+                        ? IconButton(
+                            padding: EdgeInsets.zero,
+                            alignment: Alignment.centerLeft,
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new,
+                              color: Colors.black,
+                              size: 22,
+                            ),
+                            onPressed: () => Navigator.of(context).pop(),
+                          )
+                        : null,
                   ),
-                  Form(
+                ),
+                SizedBox(height: 30 * sy),
+                _welcomeText(context),
+                SizedBox(height: 120 * sy),
+                _discoverConnectShareText(context),
+                SizedBox(height: 14 * sy),
+                Form(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 10 * sx),
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _usernameField(
-                          context,
-                          usernameController,
-                        ),
-                        SizedBox(height: screenHeight * 0.018),
+                        _usernameField(context, usernameController),
+                        SizedBox(height: 22 * sy),
                         _passwordField(
                           context,
                           obscuredPassword,
                           passwordController,
                         ),
                         _forgotPasswordButton(context),
-                        SizedBox(height: screenHeight * 0.02),
-                        _loginButton(
-                          context,
-                          usernameController,
-                          passwordController,
-                        ),
                       ],
                     ),
                   ),
-                  SizedBox(height: screenHeight * 0.06),
-                  _buildSignupLink(context),
-                ],
-              ),
+                ),
+                SizedBox(height: 34 * sy),
+                _loginButton(
+                  context,
+                  usernameController,
+                  passwordController,
+                ),
+                SizedBox(height: 82 * sy),
+                _buildSignupLink(context),
+                SizedBox(height: 24 * sy),
+              ],
             ),
           ),
         ),
@@ -201,7 +245,7 @@ class LoginScreen extends StatelessWidget {
   ) {
     return SizedBox(
       width: double.infinity,
-      height: 52,
+      height: 62,
       child: ElevatedButton(
         onPressed: () {
           context.read<LoginBloc>().add(
@@ -214,16 +258,15 @@ class LoginScreen extends StatelessWidget {
         style: ElevatedButton.styleFrom(
           backgroundColor: _olive,
           foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
+          elevation: 4,
+          shadowColor: Colors.black.withOpacity(0.35),
+          shape: const StadiumBorder(),
         ),
-        child: const Text(
+        child: Text(
           'Entrar',
-          style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w600,
+          style: _josefin(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
             color: Colors.white,
           ),
         ),
@@ -236,18 +279,20 @@ class LoginScreen extends StatelessWidget {
     Widget? suffixIcon,
   }) {
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(12),
-      borderSide: const BorderSide(color: Color(0xFFB7D39A)),
+      borderRadius: BorderRadius.circular(4),
+      borderSide: const BorderSide(color: _fieldBorder, width: 1.5),
     );
     return InputDecoration(
       labelText: label,
+      floatingLabelBehavior: FloatingLabelBehavior.always,
       filled: true,
-      fillColor: _mintFill,
-      labelStyle: const TextStyle(color: Color(0xFF6B7A55)),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: _fieldFill,
+      labelStyle: _josefin(fontSize: 14, color: const Color(0xFF3F4A2C)),
+      floatingLabelStyle: _josefin(fontSize: 14, color: const Color(0xFF3F4A2C)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
       enabledBorder: border,
       focusedBorder: border.copyWith(
-        borderSide: const BorderSide(color: _olive, width: 1.4),
+        borderSide: const BorderSide(color: _olive, width: 1.5),
       ),
       border: border,
       suffixIcon: suffixIcon,
@@ -255,50 +300,44 @@ class LoginScreen extends StatelessWidget {
   }
 
   Widget _buildSignupLink(BuildContext context) {
-    return Center(
-      child: GestureDetector(
-        onTap: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const SignupScreen(),
-            ),
-          );
-        },
-        child: RichText(
+    return Column(
+      children: [
+        Text(
+          'Ainda não tem uma conta?',
           textAlign: TextAlign.center,
-          text: TextSpan(
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: _olive,
-                ),
-            children: const [
-              TextSpan(
-                text: 'Ainda não tem uma conta?\n',
+          style: _josefin(fontSize: 16, color: const Color(0xFF3F4A2C)),
+        ),
+        const SizedBox(height: 18),
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const SignupScreen(),
               ),
-              TextSpan(
-                text: 'Cadastrar',
-                style: TextStyle(
-                  color: _olive,
-                  fontWeight: FontWeight.w600,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ],
+            );
+          },
+          child: Text(
+            'Cadastrar',
+            style: _josefin(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              decoration: TextDecoration.underline,
+            ),
           ),
         ),
-      ),
+      ],
     );
   }
 
   Widget _welcomeText(BuildContext context) {
-    return const Text(
+    return Text(
       'Olá,\nseja bem-vindo!',
       textAlign: TextAlign.left,
-      style: TextStyle(
-        color: _olive,
-        fontSize: 32,
-        fontWeight: FontWeight.w600,
-        height: 1.15,
+      style: _josefin(
+        fontSize: 26,
+        fontWeight: FontWeight.w700,
+        height: 1.2,
       ),
     );
   }
@@ -307,9 +346,7 @@ class LoginScreen extends StatelessWidget {
     return Text(
       'Descubra. Conecte. Divulgue.',
       textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-            color: _olive,
-          ),
+      style: _josefin(fontSize: 19),
     );
   }
 
@@ -320,6 +357,8 @@ class LoginScreen extends StatelessWidget {
     return TextFormField(
       controller: controller,
       keyboardType: TextInputType.emailAddress,
+      cursorColor: _olive,
+      style: _josefin(fontSize: 16, color: Colors.black87),
       decoration: _fieldDecoration(label: 'Email'),
     );
   }
@@ -332,6 +371,8 @@ class LoginScreen extends StatelessWidget {
     return TextFormField(
       controller: controller,
       obscureText: obscureText,
+      cursorColor: _olive,
+      style: _josefin(fontSize: 16, color: Colors.black87),
       decoration: _fieldDecoration(
         label: 'Senha',
         suffixIcon: IconButton(
@@ -362,15 +403,13 @@ class LoginScreen extends StatelessWidget {
           );
         },
         style: TextButton.styleFrom(
-          padding: const EdgeInsets.only(top: 4, bottom: 8),
+          padding: const EdgeInsets.only(top: 6, bottom: 4),
           minimumSize: Size.zero,
           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         ),
         child: Text(
           'Esqueci minha senha',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                color: const Color(0xFF7A8A66),
-              ),
+          style: _josefin(fontSize: 12, color: const Color(0xFF3F4A2C)),
         ),
       ),
     );
