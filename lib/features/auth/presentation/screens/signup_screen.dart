@@ -1,9 +1,9 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:turismo_rural_frontend/core/data/repositories/user_data_repository.dart';
-import 'package:turismo_rural_frontend/core/widgets/shared/submit_button.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -18,9 +18,16 @@ class _SignupScreenState extends State<SignupScreen> {
   late TextEditingController _cpfController;
   late TextEditingController _phoneController;
   late TextEditingController _passwordController;
-  late TextEditingController _passwordConfirmController;
-  bool _obscurePassword = true;
-  bool _obscurePasswordConfirm = true;
+
+  static const Color _olive = Color(0xFF53633C);
+  static const Color _labelColor = Color(0xFF3F4A2C);
+  static const Color _circleColor = Color(0xFFE9FFCA);
+  static const Color _titleStart = Color(0xFF57683F);
+  static const Color _titleEnd = Color(0xFF89A365);
+
+  // Reference prototype is 397x854.
+  static const double _designWidth = 397;
+  static const double _designHeight = 854;
 
   @override
   void initState() {
@@ -30,7 +37,6 @@ class _SignupScreenState extends State<SignupScreen> {
     _cpfController = TextEditingController();
     _phoneController = TextEditingController();
     _passwordController = TextEditingController();
-    _passwordConfirmController = TextEditingController();
   }
 
   @override
@@ -40,24 +46,15 @@ class _SignupScreenState extends State<SignupScreen> {
     _cpfController.dispose();
     _phoneController.dispose();
     _passwordController.dispose();
-    _passwordConfirmController.dispose();
     super.dispose();
   }
 
   Future<void> _signup() async {
     if (_nameController.text.isEmpty ||
         _emailController.text.isEmpty ||
-        _passwordController.text.isEmpty ||
-        _passwordConfirmController.text.isEmpty) {
+        _passwordController.text.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor, preencha todos os campos')),
-      );
-      return;
-    }
-
-    if (_passwordController.text != _passwordConfirmController.text) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('As senhas não correspondem')),
       );
       return;
     }
@@ -136,105 +133,164 @@ class _SignupScreenState extends State<SignupScreen> {
     }
   }
 
+  TextStyle _josefin({
+    double? fontSize,
+    FontWeight? fontWeight,
+    Color color = _olive,
+  }) {
+    return GoogleFonts.josefinSans(
+      fontSize: fontSize,
+      fontWeight: fontWeight,
+      color: color,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final size = MediaQuery.of(context).size;
+    final topInset = MediaQuery.of(context).padding.top;
+    final sx = size.width / _designWidth;
+    final sy = size.height / _designHeight;
+    final circleRadius = 314 * sx;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Cadastro'),
-        centerTitle: true,
-        elevation: 0,
-      ),
-      body: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.08,
-            vertical: 16,
+      backgroundColor: Colors.white,
+      body: Stack(
+        children: [
+          Positioned(
+            left: 497 * sx - circleRadius,
+            top: 4 * sy - circleRadius,
+            child: Container(
+              width: circleRadius * 2,
+              height: circleRadius * 2,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: _circleColor,
+              ),
+            ),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _buildTextField(
-                label: 'Nome',
-                controller: _nameController,
-                icon: Icons.person_outline,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              _buildTextField(
-                label: 'Email',
-                controller: _emailController,
-                icon: Icons.email_outlined,
-                keyboardType: TextInputType.emailAddress,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              _buildTextField(
-                label: 'CPF',
-                controller: _cpfController,
-                icon: Icons.description_outlined,
-                keyboardType: TextInputType.number,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              _buildTextField(
-                label: 'Telefone',
-                controller: _phoneController,
-                icon: Icons.phone_outlined,
-                keyboardType: TextInputType.phone,
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              _buildPasswordField(
-                label: 'Senha',
-                controller: _passwordController,
-                obscureText: _obscurePassword,
-                onToggle: () {
-                  setState(() {
-                    _obscurePassword = !_obscurePassword;
-                  });
-                },
-              ),
-              SizedBox(height: screenHeight * 0.02),
-              _buildPasswordField(
-                label: 'Confirmar Senha',
-                controller: _passwordConfirmController,
-                obscureText: _obscurePasswordConfirm,
-                onToggle: () {
-                  setState(() {
-                    _obscurePasswordConfirm = !_obscurePasswordConfirm;
-                  });
-                },
-              ),
-              SizedBox(height: screenHeight * 0.04),
-              SubmitButton(
-                text: 'Salvar',
-                onPressed: _signup,
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              Center(
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: RichText(
-                    text: TextSpan(
-                      text: 'Já tem uma conta? ',
-                      style: Theme.of(context).textTheme.bodyMedium,
-                      children: [
-                        TextSpan(
-                          text: 'Entre aqui',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(
-                                color:
-                                    Theme.of(context).colorScheme.primary,
-                                fontWeight: FontWeight.bold,
-                              ),
-                        ),
-                      ],
-                    ),
+          Positioned(
+            top: 0,
+            left: 0,
+            width: 322 * sx,
+            height: 758 * sy,
+            child: Image.asset(
+              'assets/images/pinheiro_suave.png',
+              fit: BoxFit.fill,
+            ),
+          ),
+          SingleChildScrollView(
+            padding: EdgeInsets.only(top: topInset),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(height: 6 * sy),
+                _buildHeader(context, sx),
+                SizedBox(height: 72 * sy),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 57 * sx),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildTextField(
+                        label: 'Nome',
+                        controller: _nameController,
+                      ),
+                      SizedBox(height: 28 * sy),
+                      _buildTextField(
+                        label: 'Email',
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                      ),
+                      SizedBox(height: 28 * sy),
+                      _buildTextField(
+                        label: 'CPF',
+                        controller: _cpfController,
+                        keyboardType: TextInputType.number,
+                      ),
+                      SizedBox(height: 28 * sy),
+                      _buildTextField(
+                        label: 'Telefone',
+                        controller: _phoneController,
+                        keyboardType: TextInputType.phone,
+                      ),
+                      SizedBox(height: 28 * sy),
+                      _buildTextField(
+                        label: 'Senha',
+                        controller: _passwordController,
+                        obscureText: true,
+                      ),
+                    ],
                   ),
                 ),
+                SizedBox(height: 72 * sy),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 35 * sx),
+                  child: _buildSaveButton(),
+                ),
+                SizedBox(height: 24 * sy),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, double sx) {
+    return SizedBox(
+      height: 56,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          Positioned(
+            left: 12 * sx,
+            child: IconButton(
+              icon: const Icon(
+                Icons.arrow_back_ios_new,
+                color: Colors.black,
+                size: 22,
               ),
-            ],
+              onPressed: () => Navigator.of(context).maybePop(),
+            ),
+          ),
+          ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (bounds) => const LinearGradient(
+              colors: [_titleStart, _titleEnd],
+            ).createShader(Rect.fromLTWH(0, 0, bounds.width, bounds.height)),
+            child: Text(
+              'Cadastro',
+              style: _josefin(
+                fontSize: 32,
+                fontWeight: FontWeight.w700,
+                color: Colors.black,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSaveButton() {
+    return SizedBox(
+      height: 60,
+      child: ElevatedButton(
+        onPressed: _signup,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: _olive,
+          foregroundColor: Colors.white,
+          elevation: 4,
+          shadowColor: Colors.black.withOpacity(0.35),
+          shape: const StadiumBorder(),
+        ),
+        child: Text(
+          'Salvar',
+          style: _josefin(
+            fontSize: 24,
+            fontWeight: FontWeight.w700,
+            color: Colors.white,
           ),
         ),
       ),
@@ -244,41 +300,37 @@ class _SignupScreenState extends State<SignupScreen> {
   Widget _buildTextField({
     required String label,
     required TextEditingController controller,
-    required IconData icon,
     TextInputType keyboardType = TextInputType.text,
+    bool obscureText = false,
   }) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(4),
+      borderSide: const BorderSide(color: _olive, width: 1.5),
+    );
+    final labelStyle = _josefin(
+      fontSize: 13,
+      fontWeight: FontWeight.w700,
+      color: _labelColor,
+    );
     return TextFormField(
       controller: controller,
       keyboardType: keyboardType,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icon),
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-      ),
-    );
-  }
-
-  Widget _buildPasswordField({
-    required String label,
-    required TextEditingController controller,
-    required bool obscureText,
-    required VoidCallback onToggle,
-  }) {
-    return TextFormField(
-      controller: controller,
       obscureText: obscureText,
+      cursorColor: _olive,
+      style: _josefin(fontSize: 16, color: Colors.black87),
       decoration: InputDecoration(
         labelText: label,
-        prefixIcon: const Icon(Icons.lock_outline),
-        suffixIcon: IconButton(
-          icon: Icon(
-            obscureText ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-          ),
-          onPressed: onToggle,
+        floatingLabelBehavior: FloatingLabelBehavior.always,
+        labelStyle: labelStyle,
+        floatingLabelStyle: labelStyle,
+        filled: true,
+        fillColor: Colors.white,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+        enabledBorder: border,
+        focusedBorder: border.copyWith(
+          borderSide: const BorderSide(color: _olive, width: 2),
         ),
-        border: const OutlineInputBorder(),
-        contentPadding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+        border: border,
       ),
     );
   }
